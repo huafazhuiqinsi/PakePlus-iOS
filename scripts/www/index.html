@@ -1,0 +1,3541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>井下煤矿安全监控系统线缆记录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231e2a38'/%3E%3Cpath d='M3 8h10' stroke='%23e8b923' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='3' cy='8' r='1.7' fill='%23e8b923'/%3E%3Ccircle cx='13' cy='8' r='1.7' fill='%23e8b923'/%3E%3C/svg%3E">
+<style>
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  :root{--bar-w:150px;}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+    font-size:15px;color:#1f2328;background:#eef1f5;overflow:hidden;
+    display:flex;flex-direction:column;height:100vh;height:100dvh;
+  }
+  .toolbar{
+    flex:0 0 auto;
+    display:flex;align-items:center;gap:8px;padding:0 16px;height:60px;
+    background:#1e2a38;color:#e6edf3;flex-wrap:nowrap;overflow-x:auto;
+  }
+  .toolbar .tb-top,.toolbar .tb-actions{display:contents;}
+  .toolbar .brand{order:0;}
+  .toolbar .tb-actions button{order:1;}
+  .toolbar .face-name{order:2;}
+  .toolbar .only-mobile{display:none;}
+  .toolbar .brand{font-weight:700;font-size:16px;letter-spacing:.5px;margin-right:12px;white-space:nowrap;}
+  .toolbar .brand::before{
+    content:"";display:inline-block;width:11px;height:11px;border-radius:50%;
+    background:#e8b923;margin-right:8px;vertical-align:middle;box-shadow:0 0 7px #e8b923;
+  }
+  .toolbar button{
+    background:#2c3d52;border:1px solid #3d556e;color:#dfe8f2;
+    padding:9px 15px;border-radius:7px;cursor:pointer;font-size:14px;white-space:nowrap;font-family:inherit;
+  }
+  .toolbar button:hover{background:#37506b;border-color:#4d6b8c;}
+  .toolbar button.active{background:#1a73e8;border-color:#1a73e8;color:#fff;}
+  .toolbar .face-name{
+    margin-left:auto;font-size:14px;color:#9fb3c8;white-space:nowrap;padding-left:16px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .toolbar .face-name select{
+    background:#2c3d52;border:1px solid #3d556e;color:#dfe8f2;
+    padding:7px 10px;border-radius:7px;font-size:14px;font-family:inherit;
+    max-width:230px;cursor:pointer;
+  }
+  .toolbar .face-name select:disabled{opacity:.55;cursor:not-allowed;}
+  .toolbar .ftime{font-size:13px;color:#9fb3c8;white-space:nowrap;}
+  .toolbar .unsaved{
+    display:none;align-items:center;gap:6px;flex:none;
+    color:#ffd75e;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer;
+    padding:4px 11px;border-radius:12px;
+    border:1px solid rgba(255,215,94,.5);background:rgba(255,215,94,.13);
+  }
+  .toolbar .unsaved.show{display:inline-flex;}
+  .toolbar .unsaved::before{
+    content:"";width:6px;height:6px;border-radius:50%;background:#ffd75e;box-shadow:0 0 7px #ffd75e;
+  }
+  .toolbar .unsaved:hover{background:rgba(255,215,94,.22);}
+
+  .layout{
+    flex:1 1 auto;min-height:0;
+    display:grid;grid-template-columns:252px minmax(0,1fr) 360px;
+  }
+  .sidebar{background:#fff;border-right:1px solid #d8dee6;overflow-y:auto;padding:12px;}
+  .canvas{
+    overflow:auto;padding:0;background:#f7f9fc;
+  }
+  .canvas.card-mode{
+    padding:24px;
+    background-image:radial-gradient(#dde3ea 1px,transparent 1px);background-size:16px 16px;
+  }
+  .inspector{background:#fff;border-left:1px solid #d8dee6;overflow-y:auto;padding:14px 14px 46px;}
+
+  .side-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;}
+  .side-head span{font-weight:600;font-size:14px;color:#5a6572;}
+
+  .station-group{
+    border:1px solid #dde3ea;border-radius:9px;margin-bottom:9px;overflow:hidden;background:#fbfcfe;
+  }
+  .sg-header{
+    display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;
+    transition:.12s;background:#fbfcfe;
+  }
+  .sg-header:hover{background:#f2f7ff;}
+  .sg-header.active{background:#eaf2ff;border-left:3px solid #1a73e8;padding-left:9px;}
+  .sg-toggle{font-size:10px;color:#8895a6;width:12px;text-align:center;flex:none;}
+  .sg-no{
+    font-weight:600;color:#22303f;font-size:15px;flex:1;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .sg-header.active .sg-no{color:#1a73e8;}
+  .sg-count{font-size:12px;color:#98a2b0;white-space:nowrap;}
+  .sg-body{border-top:1px solid #e9eef4;background:#fff;}
+  .sg-port{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:8px 12px 8px 32px;cursor:pointer;transition:.12s;font-size:13.5px;
+    border-bottom:1px solid #f1f4f8;
+  }
+  .sg-port:last-child{border-bottom:none;}
+  .sg-port:hover{background:#f2f7ff;}
+  .sg-port.active{background:#eaf2ff;font-weight:600;}
+  .sp-port{color:#4a5563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .sg-port.active .sp-port{color:#1a73e8;}
+  .sp-count{color:#98a2b0;font-size:12px;white-space:nowrap;}
+
+  .tree-root{display:flex;flex-direction:column;gap:32px;min-width:max-content;}
+  .station-row{display:flex;align-items:flex-start;}
+
+  .station-card{
+    min-width:138px;border:1.5px solid #33445c;border-radius:10px;background:#22303f;color:#e6edf3;
+    padding:10px 12px;cursor:pointer;flex:none;box-shadow:0 2px 6px rgba(20,35,55,.18);
+  }
+  .station-card:hover{border-color:#5a86b8;}
+  .station-card.selected{border-color:#ffd75e;box-shadow:0 0 0 3px rgba(255,215,94,.3);}
+  .st-line1{font-weight:700;font-size:15px;cursor:pointer;}
+  .st-line1:hover{color:#ffd75e;}
+  .st-port-item{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    font-size:13px;color:#c9d6e2;margin-top:6px;padding:4px 7px;border-radius:5px;
+    cursor:pointer;transition:.12s;white-space:nowrap;
+  }
+  .st-port-item:hover{background:rgba(255,255,255,.08);}
+  .st-port-item.selected{background:rgba(255,215,94,.2);color:#ffd75e;}
+  .st-port-item .st-port-count{font-size:12px;color:#8796a8;white-space:nowrap;}
+  .st-port-item.selected .st-port-count{color:#ffd75e;}
+
+  .station-chains{display:flex;flex-direction:column;gap:24px;padding-left:8px;padding-top:6px;}
+
+  .port-group{display:flex;flex-direction:column;gap:16px;padding-bottom:4px;}
+  .port-group-label{
+    font-size:12px;color:#8895a6;font-weight:600;
+    padding-bottom:5px;border-bottom:1px dashed #d8dee6;white-space:nowrap;
+  }
+
+  .cable-col{display:flex;flex-direction:column;}
+  .cable-node{display:flex;align-items:flex-start;}
+
+  .cable-bar{width:var(--bar-w);flex:none;padding-top:20px;cursor:pointer;position:relative;}
+  .cable-tag{
+    font-size:13px;line-height:18px;height:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    text-align:center;color:#3b4654;margin-bottom:6px;padding:0 4px;
+  }
+  .cable-tag .bak{color:#b26a00;font-weight:600;}
+  .cable-bar.selected .cable-tag{color:#1a73e8;font-weight:600;}
+  .cable-line{height:3px;width:100%;border-radius:2px;}
+  .cable-bar.selected .cable-line{box-shadow:0 0 0 2px rgba(26,115,232,.28);}
+  .c-yellow{background:#e8b923;}
+  .c-blue{background:#2f6fd0;}
+  .c-black{background:#1f2328;}
+  .c-gray{background:#9aa4b2;}
+  .cable-line.backup{background:transparent;height:0;border-top:3px dashed #8a94a3;}
+
+  .box-stack{display:flex;align-items:flex-start;}
+  .box-hcont{display:flex;align-items:flex-start;}
+
+  .box-card{
+    border:1.5px solid #55657a;border-radius:9px;background:#fff;padding:8px 11px;min-width:158px;
+    cursor:pointer;box-shadow:0 1px 3px rgba(20,35,55,.1);
+  }
+  .box-card:hover{border-color:#1a73e8;}
+  .box-card.selected{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.2);}
+  .box-head{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;line-height:18px;margin-bottom:6px;}
+  .box-type{color:#1a73e8;}
+  .box-label{color:#5a6572;font-weight:500;}
+  .box-ports{display:flex;flex-direction:column;gap:5px;}
+  .port{
+    font-size:13px;line-height:18px;padding:5px 9px;border-radius:6px;border:1px solid #cfd8e3;background:#f5f8fc;
+    cursor:pointer;white-space:nowrap;color:#3b4654;
+  }
+  .port:hover{border-color:#1a73e8;background:#eef5ff;}
+  .port.blocked{background:#eceff3;color:#9aa4b2;border-style:dashed;border-color:#c6cdd6;}
+  .port.linked{background:#e8f1ff;border-color:#9dc0f0;color:#144a8f;}
+  .port.idle{border-style:dashed;color:#8895a6;}
+  .port.selected{outline:2px solid #1a73e8;outline-offset:1px;}
+  .box-meta{font-size:12.5px;color:#7b8796;margin-top:8px;line-height:1.55;max-width:200px;}
+
+  .box-branches{
+    position:relative;
+    margin-left:calc(var(--bar-w) + 12px);
+    display:flex;flex-direction:column;gap:20px;
+  }
+  .box-branches > .cable-col{position:relative;}
+  .box-branches > .cable-col::before{
+    content:"";position:absolute;left:-12px;top:-20px;width:2px;height:60px;
+    background:var(--lc,#9aa4b2);
+  }
+  .box-branches > .cable-col:first-child::before{top:0;height:42px;}
+  .box-branches > .cable-col::after{
+    content:"";position:absolute;left:-12px;top:42px;width:12px;height:2px;
+    background:var(--lc,#9aa4b2);
+  }
+
+  .probe{
+    margin-top:28px;padding:6px 12px;border-radius:16px;border:1.5px solid;font-size:13.5px;
+    cursor:pointer;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;flex:none;
+  }
+  .probe.selected{box-shadow:0 0 0 3px rgba(26,115,232,.25);}
+  .probe-r{border-color:#d93025;background:#fdecea;color:#a5271d;}
+  .probe-y{border-color:#c98a00;background:#fff7e6;color:#8a5a00;}
+  .probe-b{border-color:#2f6fd0;background:#e8f1ff;color:#1a4d99;}
+  .probe-g{border-color:#1e8e3e;background:#e6f4ea;color:#166a2d;}
+
+  .add-box{
+    margin-top:26px;border:1.5px dashed #9aa4b2;border-radius:9px;padding:8px 14px;font-size:13.5px;
+    color:#7b8796;cursor:pointer;white-space:nowrap;background:#fff;flex:none;
+  }
+  .add-box:hover{border-color:#1a73e8;color:#1a73e8;background:#f5f9ff;}
+
+/* 巷道视图：极简线条，无任何框体 */
+  .tunnel-wrapper{position:relative;margin:20px;}
+  .tunnel-zoom{position:relative;margin:20px;}
+  .tunnel-el{position:absolute;}
+  .tunnel-title{position:absolute;font-size:14px;font-weight:700;color:#55657a;white-space:nowrap;}
+  .tunnel-title .t-time{font-size:12px;font-weight:400;color:#8895a6;margin-left:10px;}
+  .tunnel-text{position:absolute;overflow:hidden;color:#22303f;}
+  .tunnel-text .tln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tunnel-probe{position:absolute;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;max-width:180px;}
+  .tunnel-probe:hover{text-decoration:underline;}
+  .tunnel-probe.selected{text-decoration:underline;font-weight:600;}
+  .tunnel-add{position:absolute;font-size:12px;color:#9aa4b2;white-space:nowrap;cursor:pointer;}
+  .tunnel-add:hover{color:#1a73e8;}
+  .tunnel-dot{border-radius:50%;background:#22303f;cursor:pointer;}
+  .tunnel-dot:hover{box-shadow:0 0 0 4px rgba(26,115,232,.16);}
+  .tunnel-dot.selected{box-shadow:0 0 0 4px rgba(26,115,232,.42);}
+
+  .insp-title{font-weight:700;font-size:15px;color:#22303f;padding-bottom:10px;border-bottom:1px solid #e4e9f0;margin-bottom:12px;}
+  .insp-sec{font-size:13px;font-weight:700;color:#1a73e8;letter-spacing:.5px;margin:14px 0 10px;}
+  .field-row{display:flex;flex-direction:column;gap:5px;margin-bottom:11px;}
+  .field-row label{font-size:12.5px;color:#6b7787;}
+  .ctl{
+    width:100%;padding:8px 10px;border:1px solid #d3dae3;border-radius:7px;font-size:14px;
+    font-family:inherit;color:#1f2328;background:#fbfcfe;outline:none;
+  }
+  .ctl:focus{border-color:#1a73e8;background:#fff;box-shadow:0 0 0 2px rgba(26,115,232,.13);}
+  .ro{font-size:14px;color:#3b4654;padding:7px 10px;background:#f3f5f8;border-radius:7px;border:1px solid #e4e9f0;}
+  .btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .btn{
+    border:1px solid #d3dae3;background:#fbfcfe;color:#2c3d52;padding:8px 14px;border-radius:7px;
+    cursor:pointer;font-size:14px;font-family:inherit;white-space:nowrap;
+  }
+  .btn:hover{background:#eef3f9;border-color:#b6c3d2;}
+  .btn.primary{background:#1a73e8;border-color:#1a73e8;color:#fff;}
+  .btn.primary:hover{background:#1667cf;}
+  .btn.danger{background:#fff1f0;border-color:#f2b8b5;color:#c0271b;}
+  .btn.danger:hover{background:#ffe4e1;}
+  .btn.tiny{padding:6px 10px;font-size:13px;}
+  .divider{height:1px;background:#e4e9f0;margin:14px 0;}
+  .hint{font-size:13px;color:#98a2b0;line-height:1.65;padding:5px 0;}
+  .empty-mini{font-size:13px;color:#b6bfca;padding:8px 0 8px 5px;}
+
+  .mask{
+    position:fixed;inset:0;background:rgba(20,32,48,.42);display:none;align-items:center;
+    justify-content:center;z-index:100;padding:16px;
+  }
+  .mask.show{display:flex;}
+  .modal{
+    background:#fff;border-radius:13px;padding:20px 22px;width:430px;max-width:100%;
+    max-height:86vh;overflow:auto;box-shadow:0 18px 46px rgba(15,28,45,.3);
+  }
+  .modal h3{margin:0 0 16px;font-size:16px;color:#22303f;}
+  .modal-body .field-row{margin-bottom:12px;}
+  .modal-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .modal-hint{font-size:13px;color:#98a2b0;margin-top:12px;line-height:1.55;}
+
+  .toast{
+    position:fixed;left:50%;bottom:38px;transform:translateX(-50%) translateY(18px);
+    background:#22303f;color:#fff;padding:11px 22px;border-radius:22px;font-size:14px;
+    opacity:0;pointer-events:none;transition:.24s;z-index:230;box-shadow:0 6px 20px rgba(15,28,45,.3);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ===== 保存图片按钮组（浮动） ===== */
+  .savegroup{
+    position:fixed;right:16px;bottom:16px;z-index:190;display:none;flex-direction:column;gap:8px;
+  }
+  .savegroup.show{display:flex;}
+  .savegroup .sg-btn{
+    display:flex;align-items:center;gap:8px;padding:12px 16px;border-radius:12px;border:none;
+    background:#2196f3;color:#fff;font-size:14px;font-weight:600;cursor:pointer;
+    box-shadow:0 4px 14px rgba(33,150,243,.35);font-family:inherit;
+  }
+  .savegroup .sg-btn.sec{background:#fff;color:#33475b;border:1px solid #dfe7ef;box-shadow:0 4px 14px rgba(15,28,45,.12);}
+  .savegroup .sg-btn:active{transform:scale(.97);}
+
+  /* ===== 长按保存面板 ===== */
+  .savepanel{
+    position:fixed;inset:0;z-index:210;background:rgba(15,28,45,.86);display:none;
+    flex-direction:column;
+  }
+  .savepanel.show{display:flex;}
+  .savepanel-head{
+    flex:0 0 auto;padding:14px 18px 10px;color:#fff;text-align:center;
+  }
+  .savepanel-head h3{margin:0 0 6px;font-size:15px;font-weight:600;}
+  .savepanel-head p{margin:0;font-size:12.5px;color:#9fb3c8;line-height:1.6;}
+  .savepanel-body{
+    flex:1 1 auto;min-height:0;overflow:auto;padding:8px 14px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .savepanel-body img{
+    display:block;max-width:100%;margin:0 auto;border-radius:8px;background:#fff;
+    -webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;
+  }
+  .savepanel-foot{
+    flex:0 0 auto;padding:10px 14px 18px;display:flex;flex-direction:column;gap:10px;
+  }
+  .savepanel-foot .sp-row{display:flex;gap:10px;}
+  .savepanel-foot button{
+    flex:1 1 0;padding:13px 10px;border-radius:12px;border:none;font-size:14px;font-weight:600;
+    font-family:inherit;cursor:pointer;
+  }
+  .savepanel-foot .sp-primary{background:#2196f3;color:#fff;}
+  .savepanel-foot .sp-ghost{background:rgba(255,255,255,.12);color:#fff;}
+  .savepanel-tip{font-size:12px;color:#8fa3b8;text-align:center;line-height:1.5;}
+  .savepanel-code{
+    font-size:11px;color:#6f86a0;word-break:break-all;text-align:center;line-height:1.5;
+    max-height:52px;overflow:hidden;
+  }
+  .savepanel-body.col{display:flex;flex-direction:column;}
+  .savepanel-body pre.env-pre{
+    flex:1 1 auto;margin:0;padding:12px;border-radius:10px;background:#fff;color:#22303f;
+    font:11.5px/1.6 ui-monospace,Consolas,monospace;overflow:auto;white-space:pre-wrap;
+    word-break:break-all;-webkit-user-select:text;user-select:text;
+  }
+  .savehint{
+    position:fixed;left:12px;right:12px;bottom:16px;z-index:195;
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;
+    background:#22303f;color:#fff;box-shadow:0 6px 20px rgba(15,28,45,.3);
+    font-size:13px;
+  }
+  .savehint .sh-text{flex:1 1 auto;color:#c7d5e4;}
+  .savehint .sh-open{
+    flex:0 0 auto;padding:8px 12px;border-radius:9px;border:none;background:#2196f3;color:#fff;
+    font-size:13px;font-weight:600;font-family:inherit;
+  }
+  .savehint .sh-x{
+    flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:none;
+    background:rgba(255,255,255,.1);color:#fff;font-size:16px;line-height:1;font-family:inherit;
+  }
+  .savepanel-body textarea.data-ta{
+    flex:1 1 auto;width:100%;min-height:200px;box-sizing:border-box;border:none;border-radius:10px;
+    padding:12px;font:12px/1.6 ui-monospace,Consolas,monospace;color:#22303f;
+    resize:none;white-space:pre;-webkit-user-select:text;user-select:text;
+  }
+
+  /* 移动端遮罩 / 属性面板拖拽条（桌面端隐藏） */
+  .side-mask{display:none;}
+  .sheet-bar{display:none;}
+
+  /* ================= 手机端 ================= */
+  @media (max-width:820px){
+    :root{--bar-w:112px;}
+
+    .toolbar{
+      height:auto;padding:8px 10px 6px;gap:0;
+      flex-direction:column;align-items:stretch;overflow:visible;
+    }
+    .toolbar .tb-top{display:flex;align-items:center;gap:8px;width:100%;}
+    .toolbar .tb-top .brand{
+      font-size:14px;margin-right:0;flex:1 1 auto;min-width:0;
+      overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .toolbar .face-name{margin-left:0;padding-left:0;gap:6px;font-size:12px;flex:0 0 auto;min-width:0;}
+    .toolbar .face-name > span:first-child{display:none;}
+    .toolbar .face-name select{max-width:46vw;padding:6px 8px;font-size:13px;}
+    .toolbar .ftime{display:none;}
+    .toolbar .unsaved{font-size:12px;padding:4px 9px;}
+    .toolbar .tb-actions{
+      display:flex;width:100%;gap:6px;margin-top:6px;padding-bottom:2px;
+      overflow-x:auto;-webkit-overflow-scrolling:touch;
+    }
+    .toolbar .tb-actions button{flex:0 0 auto;order:0;padding:7px 11px;font-size:13px;border-radius:6px;}
+    .toolbar .only-mobile{display:inline-block;}
+
+    .layout{display:block;position:relative;overflow:hidden;}
+
+    .sidebar{
+      position:absolute;left:0;top:0;bottom:0;width:84%;max-width:330px;
+      z-index:80;max-height:none;border-right:1px solid #d8dee6;
+      transform:translateX(-102%);transition:transform .24s ease;
+      box-shadow:8px 0 26px rgba(15,28,45,.2);
+    }
+    body.sidebar-open .sidebar{transform:none;}
+    .side-mask{
+      display:none;position:absolute;inset:0;z-index:75;
+      background:rgba(20,32,48,.38);-webkit-tap-highlight-color:transparent;
+    }
+    body.sidebar-open .side-mask{display:block;}
+
+    .canvas{height:100%;}
+    .canvas.card-mode{padding:16px;background-size:14px 14px;}
+
+    .inspector{
+      position:absolute;left:0;right:0;bottom:0;max-height:64vh;z-index:70;
+      border-left:none;border-top:1px solid #d8dee6;border-radius:16px 16px 0 0;
+      padding:8px 14px 26px;overflow-y:auto;
+      box-shadow:0 -10px 34px rgba(15,28,45,.2);
+      transform:translateY(102%);transition:transform .26s ease;
+      -webkit-overflow-scrolling:touch;
+    }
+    body.sheet-open .inspector{transform:none;}
+
+    .sheet-bar{
+      display:flex;align-items:center;justify-content:center;
+      position:relative;height:24px;margin-bottom:8px;
+    }
+    .sheet-grip{width:42px;height:4px;border-radius:2px;background:#d3dae3;}
+    .sheet-close{
+      position:absolute;right:-4px;top:-3px;width:30px;height:30px;border:none;background:none;
+      color:#8895a6;font-size:22px;line-height:1;padding:0;cursor:pointer;
+    }
+
+    .modal{width:100%;max-height:82vh;padding:16px 16px 18px;}
+    .tunnel-wrapper,.tunnel-zoom{margin:10px 6px;}
+
+    .cable-tag{font-size:12px;}
+    .box-card{min-width:138px;padding:7px 9px;}
+    .port{font-size:12.5px;padding:4px 7px;}
+    .station-card{min-width:118px;padding:8px 10px;}
+    .st-line1{font-size:14px;}
+    .tree-root{gap:24px;}
+    .station-chains{gap:16px;}
+  }
+  @media (max-width:430px){
+    .toolbar .brand{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="tb-top">
+    <div class="brand">煤矿井下监控线缆记录</div>
+    <div class="face-name">
+      <span>头面：</span>
+      <select id="faceSelect"></select>
+      <span class="unsaved" id="unsavedFlag" title="有改动尚未导出，点击导出保存">未导出保存</span>
+      <span class="ftime" id="curFaceTime"></span>
+    </div>
+  </div>
+  <div class="tb-actions">
+    <button id="btnSidebar" class="only-mobile">分站</button>
+    <button id="btnZoom" class="only-mobile">全览</button>
+    <button id="btnImport">导入头面</button>
+    <button id="btnExport">导出当前</button>
+    <button id="btnSaveImg">保存图片</button>
+    <button id="btnToggleView">巷道视图</button>
+    <button id="btnNew">新建头面</button>
+    <button id="btnRename">重命名</button>
+    <button id="btnDelete">删除头面</button>
+    <input type="file" id="fileInput" accept=".txt,text/plain" multiple hidden>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <section class="canvas card-mode" id="canvas"></section>
+  <aside class="inspector" id="inspector"></aside>
+  <div class="side-mask" id="sideMask"></div>
+</div>
+
+<div class="mask" id="mask"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   基础工具
+   ========================================================= */
+const uid = () => 'c' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+function el(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, m => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+  ));
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1900);
+}
+function fmtTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  return String(d.getFullYear()).slice(-2) + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '-' + d.getHours() + '时';
+}
+function nowIso() { return new Date().toISOString(); }
+const isMobile = () => window.matchMedia('(max-width: 820px)').matches;
+
+/* =========================================================
+   视图模式
+   ========================================================= */
+let viewMode = 'card';  // 'card' | 'tunnel'
+let tunnelFit = false;  // 手机端巷道图是否切换为整图全览（默认 1:1 保证文字可读）
+
+/* =========================================================
+   多头面状态（sessionStorage：关闭浏览器清空，刷新保留）
+   ========================================================= */
+const CACHE_KEY = 'coal_cable_faces_v1';
+let faces = [];
+let activeKey = null;
+
+function activeFace() { return faces.find(f => f.key === activeKey) || null; }
+
+function saveCache() {
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(faces)); } catch (e) {}
+}
+function loadCache() {
+  try {
+    const s = sessionStorage.getItem(CACHE_KEY);
+    if (!s) return;
+    const arr = JSON.parse(s);
+    if (!Array.isArray(arr)) return;
+    faces = arr.filter(f => f && f.key && f.faceName && Array.isArray(f.stations))
+      .map(f => ({
+        key: f.key,
+        faceName: String(f.faceName),
+        stations: f.stations,
+        lastModified: f.lastModified || nowIso(),
+        dirty: !!f.dirty
+      }));
+  } catch (e) {}
+}
+
+function touch() {
+  const f = activeFace();
+  if (!f) return;
+  f.dirty = true;
+  f.lastModified = nowIso();
+  saveCache();
+  updateTimeDisplay();
+}
+
+/* =========================================================
+   选中 & 辅助
+   ========================================================= */
+let sel = null;
+const getStation = id => {
+  const f = activeFace();
+  return f ? f.stations.find(s => s.id === id) : null;
+};
+const getCable = (st, id) => st.cables.find(c => c.id === id);
+
+function findParentCable(st, cable) {
+  for (const c of st.cables) {
+    if (!c.box) continue;
+    if (c.id === cable.id) continue;
+    for (const p of c.box.ports) {
+      if (p.cableId === cable.id) return c;
+    }
+  }
+  return null;
+}
+function inheritedCores(st, cable, depth) {
+  depth = depth || 0;
+  if (depth > 40) return '';
+  const p = findParentCable(st, cable);
+  if (!p) return '';
+  return p.cores ? p.cores : inheritedCores(st, p, depth + 1);
+}
+function effectiveCores(st, cable) { return cable.cores ? cable.cores : inheritedCores(st, cable); }
+function effectiveColor(st, cable, depth) {
+  depth = depth || 0;
+  if (depth > 40) return '其他';
+  if (cable.color) return cable.color;
+  const p = findParentCable(st, cable);
+  return p ? effectiveColor(st, p, depth + 1) : '其他';
+}
+function colorClass(color) {
+  switch (color) {
+    case '黄': return 'c-yellow';
+    case '蓝': return 'c-blue';
+    case '黑': return 'c-black';
+    default: return 'c-gray';
+  }
+}
+function colorHex(color) {
+  switch (color) {
+    case '黄': return '#e8b923';
+    case '蓝': return '#2f6fd0';
+    case '黑': return '#1f2328';
+    default: return '#9aa4b2';
+  }
+}
+function probeCls(c) {
+  switch (c) {
+    case '黄': return 'probe-y';
+    case '蓝': return 'probe-b';
+    case '绿': return 'probe-g';
+    default: return 'probe-r';
+  }
+}
+function isMainOutPort(portNo) { return portNo === '口 2'; }
+
+function sourceText(st, cable) {
+  if (!cable.fromCableId) return '分站直出';
+  const parent = st.cables.find(c => c.id === cable.fromCableId);
+  const boxLabel = parent && parent.box ? (parent.box.boxLabel || '未命名盒') : '（来源盒已删除）';
+  return '盒 ' + boxLabel + ' · ' + (cable.fromPortNo || '口 ?');
+}
+
+function collectDownstream(st, cableId, set) {
+  set = set || new Set();
+  if (set.has(cableId)) return set;
+  const c = getCable(st, cableId);
+  if (!c) return set;
+  set.add(cableId);
+  if (c.box) {
+    c.box.ports.forEach(p => {
+      if (p.direction !== '出') return;
+      if (p.cableId) collectDownstream(st, p.cableId, set);
+    });
+  }
+  return set;
+}
+
+function makeBox(type, label, duct, pipe, remark, inCableId) {
+  const n = parseInt(type, 10) || 2;
+  const ports = [{ portNo: '口 1', direction: '入', state: '使用', cableId: inCableId || '' }];
+  for (let i = 2; i <= n; i++) ports.push({ portNo: '口 ' + i, direction: '出', state: '使用', cableId: '' });
+  return {
+    id: uid(), type: String(n),
+    boxLabel: label || '', duct: duct || '', pipe: pipe || '', remark: remark || '',
+    ports
+  };
+}
+
+/* =========================================================
+   顶部
+   ========================================================= */
+function updateTimeDisplay() {
+  const f = activeFace();
+  const tEl = document.getElementById('curFaceTime');
+  tEl.textContent = f ? ('最后修改：' + fmtTime(f.lastModified)) : '';
+
+  /* 未导出提示：功能栏黄色文字 */
+  const flag = document.getElementById('unsavedFlag');
+  if (flag) flag.classList.toggle('show', !!(f && f.dirty));
+
+  const s = document.getElementById('faceSelect');
+  if (s && f) {
+    const opt = s.querySelector('option[value="' + f.key + '"]');
+    if (opt) opt.textContent = f.faceName;
+  }
+}
+function renderTopbar() {
+  const s = document.getElementById('faceSelect');
+  if (!faces.length) {
+    s.innerHTML = '<option value="">（无头面）</option>';
+    s.disabled = true;
+  } else {
+    s.disabled = false;
+    s.innerHTML = faces.map(f =>
+      '<option value="' + esc(f.key) + '">' + esc(f.faceName) + '</option>'
+    ).join('');
+    s.value = activeKey || '';
+  }
+  updateTimeDisplay();
+}
+
+/* =========================================================
+   主渲染
+   ========================================================= */
+function render(resetScroll) {
+  renderSidebar();
+  if (viewMode === 'tunnel') {
+    renderTunnelView(resetScroll);
+  } else {
+    renderCanvas(resetScroll);
+  }
+  renderInspector();
+
+  /* 手机端：选中对象时属性面板以底部抽屉形式弹出 */
+  if (isMobile()) {
+    document.body.classList.toggle('sheet-open', !!sel);
+    if (sel) document.body.classList.remove('sidebar-open');
+  } else {
+    document.body.classList.remove('sheet-open', 'sidebar-open');
+  }
+
+  /* 缩放按钮仅在手机端巷道视图出现 */
+  const zb = document.getElementById('btnZoom');
+  if (zb) {
+    zb.style.display = (viewMode === 'tunnel' && isMobile()) ? 'inline-block' : '';
+    zb.textContent = tunnelFit ? '原始大小' : '全览';
+  }
+}
+
+/* ========== 左侧栏 ========== */
+function renderSidebar() {
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  const head = el('div', 'side-head');
+  const hspan = el('span'); hspan.textContent = '分站列表';
+  const addBtn = el('button', 'btn tiny'); addBtn.textContent = '添加分站';
+  addBtn.onclick = addStationFlow;
+  head.appendChild(hspan); head.appendChild(addBtn);
+  sb.appendChild(head);
+
+  const f = activeFace();
+  if (!f) {
+    const h = el('div', 'hint');
+    h.textContent = '尚未选择头面。请点击顶部“新建头面”或“导入头面”。';
+    sb.appendChild(h); return;
+  }
+  if (!f.stations.length) {
+    const h = el('div', 'hint');
+    h.textContent = '当前头面暂无分站，点击“添加分站”开始。';
+    sb.appendChild(h); return;
+  }
+
+  const groups = groupByStationNo(f.stations);
+  groups.forEach(g => {
+    const wrap = el('div', 'station-group');
+    const totalCables = g.stations.reduce((sum, s) => sum + s.cables.length, 0);
+    const isActive = g.stations.some(st => sel && sel.kind === 'station' && sel.stationId === st.id);
+
+    const ghead = el('div', 'sg-header');
+    if (isActive) ghead.classList.add('active');
+    ghead.innerHTML =
+      '<span class="sg-toggle">▼</span>' +
+      '<span class="sg-no">分站 ' + esc(g.stationNo || '--') + '</span>' +
+      '<span class="sg-count">' + g.stations.length + ' 口 · ' + totalCables + ' 缆</span>';
+    ghead.onclick = () => {
+      const first = g.stations[0];
+      if (!first) return;
+      sel = { kind: 'station', stationId: first.id };
+      render();
+      requestAnimationFrame(() => scrollToStationGroup(g.stationNo || ''));
+    };
+    wrap.appendChild(ghead);
+
+    const body = el('div', 'sg-body');
+    g.stations.forEach(st => {
+      const p = el('div', 'sg-port');
+      if (sel && sel.kind === 'station' && sel.stationId === st.id) p.classList.add('active');
+      p.innerHTML =
+        '<span class="sp-port">分站口 ' + esc(st.stationPort || '--') + '</span>' +
+        '<span class="sp-count">' + st.cables.length + ' 缆</span>';
+      p.onclick = e => {
+        e.stopPropagation();
+        sel = { kind: 'station', stationId: st.id };
+        render();
+        requestAnimationFrame(() => scrollToStation(st.id));
+      };
+      body.appendChild(p);
+    });
+    wrap.appendChild(body);
+    sb.appendChild(wrap);
+  });
+}
+
+function groupByStationNo(stations) {
+  const groups = [];
+  const groupMap = new Map();
+  stations.forEach(st => {
+    const key = st.stationNo || '';
+    if (!groupMap.has(key)) {
+      const g = { stationNo: st.stationNo, stations: [] };
+      groupMap.set(key, g);
+      groups.push(g);
+    }
+    groupMap.get(key).stations.push(st);
+  });
+  return groups;
+}
+
+function cssEscape(s) {
+  if (window.CSS && CSS.escape) return CSS.escape(s);
+  return String(s).replace(/["\\]/g, '\\$&');
+}
+function scrollToStationGroup(stationNo) {
+  const cv = document.getElementById('canvas');
+  const target = cv.querySelector('[data-station-group="' + cssEscape(stationNo) + '"]');
+  if (target) scrollCanvasTo(target);
+}
+function scrollToStation(stationId) {
+  const cv = document.getElementById('canvas');
+  const target = cv.querySelector('[data-station-id="' + cssEscape(stationId) + '"]');
+  if (target) scrollCanvasTo(target);
+}
+function scrollCanvasTo(target) {
+  const cv = document.getElementById('canvas');
+  const cvRect = cv.getBoundingClientRect();
+  const elRect = target.getBoundingClientRect();
+  const targetX = cv.scrollLeft + (elRect.left - cvRect.left) - 20;
+  const targetY = cv.scrollTop + (elRect.top - cvRect.top) - 20;
+  cv.scrollTo({ left: Math.max(0, targetX), top: Math.max(0, targetY), behavior: 'smooth' });
+}
+
+/* ========== 卡片视图 ========== */
+function renderCanvas(resetScroll) {
+  const cv = document.getElementById('canvas');
+  cv.classList.add('card-mode');
+  const sx = resetScroll ? 0 : cv.scrollLeft;
+  const sy = resetScroll ? 0 : cv.scrollTop;
+  cv.innerHTML = '';
+
+  const f = activeFace();
+  if (!f) {
+    const h = el('div', 'hint');
+    h.innerHTML = '尚未选择头面。<br>请点击顶部“新建头面”，或“导入头面”载入已有的 txt 数据。';
+    cv.appendChild(h); return;
+  }
+  if (!f.stations.length) {
+    const h = el('div', 'hint');
+    h.innerHTML = '当前头面暂无分站。<br>请在左侧栏点击“添加分站”。';
+    cv.appendChild(h); return;
+  }
+
+  const root = el('div', 'tree-root');
+  const groups = groupByStationNo(f.stations);
+  groups.forEach(g => root.appendChild(renderStationGroup(g)));
+  cv.appendChild(root);
+  cv.scrollLeft = sx; cv.scrollTop = sy;
+}
+
+function renderStationGroup(g) {
+  const row = el('div', 'station-row');
+  row.dataset.stationGroup = g.stationNo || '';
+
+  const card = el('div', 'station-card');
+  const isGroupActive = g.stations.some(st => sel && sel.kind === 'station' && sel.stationId === st.id);
+  if (isGroupActive) card.classList.add('selected');
+
+  const title = el('div', 'st-line1');
+  title.textContent = '分站 ' + (g.stationNo || '--');
+  title.title = '点击选中该组首个分站';
+  title.onclick = e => {
+    e.stopPropagation();
+    const first = g.stations[0];
+    if (first) { sel = { kind: 'station', stationId: first.id }; render(); }
+  };
+  card.appendChild(title);
+
+  g.stations.forEach(st => {
+    const item = el('div', 'st-port-item');
+    if (sel && sel.kind === 'station' && sel.stationId === st.id) item.classList.add('selected');
+    item.innerHTML =
+      '<span>分站口 ' + esc(st.stationPort || '--') + '</span>' +
+      '<span class="st-port-count">' + st.cables.length + ' 缆</span>';
+    item.onclick = e => {
+      e.stopPropagation();
+      sel = { kind: 'station', stationId: st.id };
+      render();
+    };
+    card.appendChild(item);
+  });
+
+  card.onclick = e => {
+    e.stopPropagation();
+    if (e.target.closest('.st-port-item') || e.target.closest('.st-line1')) return;
+    const first = g.stations[0];
+    if (first) { sel = { kind: 'station', stationId: first.id }; render(); }
+  };
+  row.appendChild(card);
+
+  const chains = el('div', 'station-chains');
+  g.stations.forEach(st => {
+    const pg = el('div', 'port-group');
+    pg.dataset.stationId = st.id;
+    const label = el('div', 'port-group-label');
+    label.textContent = '分站口 ' + (st.stationPort || '--') + ' · ' + st.cables.length + ' 缆';
+    pg.appendChild(label);
+
+    const tops = st.cables.filter(c => !findParentCable(st, c));
+    if (!tops.length) {
+      const m = el('div', 'empty-mini');
+      m.textContent = '（该口尚未敷设线缆）';
+      pg.appendChild(m);
+    } else {
+      tops.forEach(c => pg.appendChild(renderCableTree(st, c)));
+    }
+    chains.appendChild(pg);
+  });
+  row.appendChild(chains);
+
+  return row;
+}
+
+function boxChildren(st, cable, dir) {
+  if (!cable.box) return [];
+  const out = [];
+  cable.box.ports.forEach(p => {
+    if (p.direction !== '出') return;
+    if (p.state === '封堵') return;
+    if (!p.cableId) return;
+    const wantH = isMainOutPort(p.portNo);
+    if ((dir === 'h') !== wantH) return;
+    const c = getCable(st, p.cableId);
+    if (c) out.push(c);
+  });
+  return out;
+}
+
+function renderCableTree(st, cable) {
+  const col = el('div', 'cable-col');
+  const row = el('div', 'cable-node');
+  row.appendChild(renderCableBar(st, cable));
+
+  if (cable.box) {
+    const stack = el('div', 'box-stack');
+    stack.appendChild(renderBoxCard(st, cable));
+
+    const hKids = boxChildren(st, cable, 'h');
+    if (hKids.length) {
+      const hc = el('div', 'box-hcont');
+      hKids.forEach(k => hc.appendChild(renderCableTree(st, k)));
+      stack.appendChild(hc);
+    }
+    row.appendChild(stack);
+
+    const vKids = boxChildren(st, cable, 'v');
+    if (vKids.length) {
+      const bc = el('div', 'box-branches');
+      bc.style.setProperty('--lc', colorHex(effectiveColor(st, cable)));
+      vKids.forEach(k => bc.appendChild(renderCableTree(st, k)));
+      col.appendChild(bc);
+    }
+  } else if (cable.targetType === 'probe') {
+    row.appendChild(renderProbe(st, cable));
+  } else {
+    row.appendChild(renderAddBox(st, cable));
+  }
+
+  col.insertBefore(row, col.firstChild);
+  return col;
+}
+
+function renderCableBar(st, cable) {
+  const bar = el('div', 'cable-bar');
+  if (sel && sel.kind === 'cable' && sel.stationId === st.id && sel.cableId === cable.id) bar.classList.add('selected');
+
+  const tag = el('div', 'cable-tag');
+  const bits = [];
+  bits.push(esc(cable.label || '（未命名）'));
+  const cores = effectiveCores(st, cable);
+  if (cores) bits.push(esc(cores) + '芯');
+  if (cable.length) bits.push(esc(cable.length) + ' 米');
+  let tagHtml = bits.join(' · ');
+  if (cable.status === '备用') tagHtml += ' <span class="bak">备用</span>';
+  tag.innerHTML = tagHtml;
+  bar.appendChild(tag);
+
+  const line = el('div', 'cable-line ' + colorClass(effectiveColor(st, cable)));
+  if (cable.status === '备用') line.classList.add('backup');
+  bar.appendChild(line);
+
+  bar.onclick = e => {
+    e.stopPropagation();
+    sel = { kind: 'cable', stationId: st.id, cableId: cable.id };
+    render();
+  };
+  return bar;
+}
+
+function renderBoxCard(st, cable) {
+  const box = cable.box;
+  const card = el('div', 'box-card');
+  if (sel && sel.kind === 'box' && sel.stationId === st.id && sel.cableId === cable.id) card.classList.add('selected');
+
+  const typeName = ({ 2: '两通', 3: '三通', 4: '四通' })[box.type] || '接线盒';
+  const head = el('div', 'box-head');
+  head.innerHTML = '<span class="box-type">' + typeName + '</span>' +
+                   '<span class="box-label">' + esc(box.boxLabel || '未命名') + '</span>';
+  card.appendChild(head);
+
+  const ports = el('div', 'box-ports');
+  box.ports.forEach(p => {
+    const pe = el('div', 'port');
+    if (p.state === '封堵') pe.classList.add('blocked');
+    else if (p.cableId) pe.classList.add('linked');
+    else pe.classList.add('idle');
+    if (sel && sel.kind === 'port' && sel.stationId === st.id &&
+        sel.cableId === cable.id && sel.portNo === p.portNo) pe.classList.add('selected');
+
+    let txt = p.portNo + ' ' + p.direction;
+    if (isMainOutPort(p.portNo)) txt += ' · 主链';
+    if (p.state === '封堵') txt += ' · 封堵';
+    else if (!p.cableId) txt += ' · 空';
+    pe.textContent = txt;
+    pe.onclick = e => {
+      e.stopPropagation();
+      sel = { kind: 'port', stationId: st.id, cableId: cable.id, portNo: p.portNo };
+      render();
+    };
+    ports.appendChild(pe);
+  });
+  card.appendChild(ports);
+
+  const metas = [];
+  if (box.duct) metas.push('风筒：' + esc(box.duct));
+  if (box.pipe) metas.push('管路：' + esc(box.pipe));
+  if (box.remark) metas.push('备注：' + esc(box.remark));
+  if (metas.length) {
+    const m = el('div', 'box-meta'); m.innerHTML = metas.join('<br>'); card.appendChild(m);
+  }
+
+  card.onclick = e => {
+    e.stopPropagation();
+    sel = { kind: 'box', stationId: st.id, cableId: cable.id };
+    render();
+  };
+  return card;
+}
+
+function renderProbe(st, cable) {
+  const p = el('div', 'probe ' + probeCls(cable.probeColor));
+  if (sel && sel.kind === 'probe' && sel.stationId === st.id && sel.cableId === cable.id) p.classList.add('selected');
+  p.textContent = cable.probeText || '（探头）';
+  p.title = cable.probeText || '探头';
+  p.onclick = e => {
+    e.stopPropagation();
+    sel = { kind: 'probe', stationId: st.id, cableId: cable.id };
+    render();
+  };
+  return p;
+}
+
+function renderAddBox(st, cable) {
+  const a = el('div', 'add-box');
+  a.textContent = '＋ 接出接线盒';
+  a.onclick = e => { e.stopPropagation(); attachBoxFlow(st, cable); };
+  return a;
+}
+
+/* =========================================================
+   巷道视图（极简：只有线条与文字，无任何框体）
+   —— 一条主线 + 从节点竖直下引的分支脊线，分支线一律由节点引出
+   ========================================================= */
+const TUNNEL = {
+  SEG_W: 150,          // 每段线缆长度
+  BRANCH_V: 52,        // 相邻分支的最小垂直间距
+  BRANCH_GAP: 8,       // 分支之间的额外留白
+  ROW_GAP: 26,         // 行间距
+  TEXT_LINE_H: 15,     // 文本行高（DOM 与 Canvas 共用）
+  BOX_R: 3.5,          // 节点半径
+  START_X: 20,         // 分站文字左边距
+  LABEL_GAP: 12,       // 分站文字与线条的间距
+  WALL_TOP: 30,        // 上壁线位置
+  WALL_GAP: 16,        // 壁线到画布边缘的距离
+  TOP_PAD: 52,
+  BOTTOM_PAD: 30,
+  FONT_MAIN: 13,
+  FONT_TITLE: 12,
+  FONT_MINOR: 11
+};
+
+const BOX_NAME = { 2: '两通', 3: '三通', 4: '四通' };
+const PROBE_TEXT_COLOR = { '红': '#d93025', '黄': '#c98a00', '蓝': '#2f6fd0', '绿': '#1e8e3e' };
+
+let _measureCtx = null;
+function textWidth(txt, size, bold) {
+  if (!_measureCtx) _measureCtx = document.createElement('canvas').getContext('2d');
+  _measureCtx.font = (bold ? 'bold ' : '') + size + 'px -apple-system,"Microsoft YaHei",sans-serif';
+  return _measureCtx.measureText(txt).width;
+}
+
+/* 分站文字：19号(21-24) */
+function stationLabel(st) {
+  let no = String(st.stationNo || '').trim();
+  if (no && !/号$/.test(no)) no += '号';
+  const port = String(st.stationPort || '').trim();
+  return (no || '（未命名分站）') + (port ? '(' + port + ')' : '');
+}
+
+/* 线缆段标签：4芯·120米 */
+function segLabel(st, cable) {
+  const parts = [];
+  const cores = effectiveCores(st, cable);
+  if (cores) parts.push(cores + '芯');
+  const len = String(cable.length || '').trim();
+  if (len) parts.push(len + '米');
+  if (cable.status === '备用') parts.push('备用');
+  return parts.join('·');
+}
+
+/* 接线盒上方文字 */
+function boxLines(box) {
+  const lines = [{
+    text: (box.boxLabel || '未命名') + '(' + (BOX_NAME[box.type] || '接线盒') + ')',
+    bold: true, color: '#22303f', size: TUNNEL.FONT_TITLE
+  }];
+  if (box.duct) lines.push({ text: '风筒 ' + box.duct, color: '#7b8796', size: TUNNEL.FONT_MINOR });
+  if (box.pipe) lines.push({ text: '管路 ' + box.pipe, color: '#7b8796', size: TUNNEL.FONT_MINOR });
+  if (box.remark) lines.push({ text: '备注 ' + box.remark, color: '#7b8796', size: TUNNEL.FONT_MINOR });
+  return lines;
+}
+
+/* 测量一条链的相对尺寸：w 横向跨度，up 节点上方所需高度，down 下方所需高度 */
+function measureChain(st, startCable, seen) {
+  const T = TUNNEL;
+  seen = seen || new Set();
+  let w = 0, up = 0, down = 0;
+  let cur = startCable, guard = 0;
+
+  while (cur && guard++ < 80) {
+    if (seen.has(cur.id)) break;
+    seen.add(cur.id);
+    w += T.SEG_W;
+
+    if (!cur.box) {
+      up = Math.max(up, 10);
+      down = Math.max(down, 22);
+      break;
+    }
+
+    const lines = boxLines(cur.box);
+    up = Math.max(up, lines.length * T.TEXT_LINE_H + 12);
+
+    let cursor = 0;
+    boxChildren(st, cur, 'v').forEach(bc => {
+      const m = measureChain(st, bc, seen);
+      const gap = Math.max(T.BRANCH_V, m.up + 16);
+      const by = cursor + gap;
+      down = Math.max(down, by + m.down);
+      cursor = by + m.down + T.BRANCH_GAP;
+    });
+
+    const mainOut = boxChildren(st, cur, 'h')[0];
+    if (!mainOut) break;
+    cur = mainOut;
+  }
+  return { w, up, down };
+}
+
+/* 生成一条链的绘制指令 */
+function layoutChain(st, startCable, startX, cableY, instr, depth) {
+  const T = TUNNEL;
+  depth = depth || 0;
+  if (depth > 40) return;
+
+  let x = startX;
+  let cur = startCable;
+  let guard = 0;
+
+  while (cur && guard++ < 80) {
+    const segEndX = x + T.SEG_W;
+    const color = colorHex(effectiveColor(st, cur));
+    const dashed = cur.status === '备用';
+
+    instr.push({ type: 'line', x1: x, y1: cableY, x2: segEndX, y2: cableY, color, dashed });
+
+    const lab = segLabel(st, cur);
+    if (lab) {
+      instr.push({
+        type: 'text', x: (x + segEndX) / 2, y: cableY + 5, align: 'center', baseline: 'top',
+        maxW: T.SEG_W - 16,
+        lines: [{ text: lab, color: dashed ? '#9aa4b2' : color, size: T.FONT_MINOR }]
+      });
+    }
+
+    if (!cur.box) {
+      if (cur.targetType === 'probe') {
+        instr.push({
+          type: 'probe', x: segEndX + 9, y: cableY,
+          text: cur.probeText || '（探头）', color: cur.probeColor || '红',
+          cableId: cur.id, stationId: st.id
+        });
+      } else {
+        instr.push({ type: 'addbox', x: segEndX + 9, y: cableY, cableId: cur.id, stationId: st.id });
+      }
+      break;
+    }
+
+    /* 节点 */
+    instr.push({ type: 'dot', x: segEndX, y: cableY, r: T.BOX_R, cableId: cur.id, stationId: st.id });
+
+    /* 盒文字（节点正上方） */
+    const lines = boxLines(cur.box);
+    const textH = lines.length * T.TEXT_LINE_H;
+    instr.push({
+      type: 'text', x: segEndX, y: cableY - 11 - textH,
+      align: 'center', baseline: 'top', maxW: 170, lines
+    });
+
+    /* 分支：由节点竖直下引一条脊线，再多条分支线从脊线上同一节点引出 */
+    const branches = boxChildren(st, cur, 'v');
+    if (branches.length) {
+      const ys = [];
+      let cursor = cableY;
+      branches.forEach(bc => {
+        const m = measureChain(st, bc);
+        const gap = Math.max(T.BRANCH_V, m.up + 16);
+        const by = cursor + gap;
+        ys.push(by);
+        cursor = by + m.down + T.BRANCH_GAP;
+      });
+
+      instr.push({
+        type: 'line', x1: segEndX, y1: cableY, x2: segEndX, y2: ys[ys.length - 1],
+        color, dashed: false, width: 2
+      });
+
+      branches.forEach((bc, i) => {
+        layoutChain(st, bc, segEndX, ys[i], instr, depth + 1);
+      });
+    }
+
+    const mainOut = boxChildren(st, cur, 'h')[0];
+    if (!mainOut) break;
+    cur = mainOut;
+    x = segEndX;
+  }
+}
+
+/* 收集所有"行"：每个分站 × 每根直出缆 = 一行；空分站 = 一行 */
+function collectTunnelRows(face) {
+  const rows = [];
+  face.stations.forEach(st => {
+    const tops = st.cables.filter(c => !findParentCable(st, c));
+    if (!tops.length) {
+      rows.push({ station: st, cable: null });
+    } else {
+      tops.forEach(c => rows.push({ station: st, cable: c }));
+    }
+  });
+  return rows;
+}
+
+function computeTunnelLayout(face) {
+  const T = TUNNEL;
+  const instructions = [];
+  const rows = collectTunnelRows(face);
+
+  if (!rows.length) return { instructions: [], width: 640, height: 160 };
+
+  /* 分站文字统一右对齐到线条起点，先算最长的一条 */
+  let maxLabelW = 0;
+  face.stations.forEach(st => {
+    maxLabelW = Math.max(maxLabelW, textWidth(stationLabel(st), T.FONT_MAIN, true));
+  });
+  const labelW = Math.max(60, Math.ceil(maxLabelW));
+  const lineStartX = T.START_X + labelW + T.LABEL_GAP;
+
+  let curY = T.TOP_PAD;
+  let maxRight = lineStartX + 260;
+  const shown = new Set();
+
+  rows.forEach(row => {
+    const st = row.station;
+
+    if (!row.cable) {
+      const cy = curY + 9;
+      if (!shown.has(st.id)) {
+        instructions.push({
+          type: 'text', x: lineStartX - T.LABEL_GAP, y: cy, align: 'right', baseline: 'middle',
+          maxW: labelW + 30, stationId: st.id,
+          lines: [{ text: stationLabel(st), color: '#22303f', bold: true, size: T.FONT_MAIN }]
+        });
+        shown.add(st.id);
+      }
+      instructions.push({
+        type: 'text', x: lineStartX, y: cy, align: 'left', baseline: 'middle', maxW: 200,
+        lines: [{ text: '（未敷设线缆）', color: '#b6bfca', size: T.FONT_MINOR, italic: true }]
+      });
+      curY = cy + 24;
+      return;
+    }
+
+    const m = measureChain(st, row.cable);
+    const upSpace = Math.max(14, m.up + 4);
+    const cableY = curY + upSpace;
+    const rowH = upSpace + Math.max(m.down, 16);
+
+    if (!shown.has(st.id)) {
+      instructions.push({
+        type: 'text', x: lineStartX - T.LABEL_GAP, y: cableY, align: 'right', baseline: 'middle',
+        maxW: labelW + 30, stationId: st.id,
+        lines: [{ text: stationLabel(st), color: '#22303f', bold: true, size: T.FONT_MAIN }]
+      });
+      shown.add(st.id);
+    }
+
+    /* 分站出线起点节点 */
+    instructions.push({ type: 'snode', x: lineStartX, y: cableY, r: 3, stationId: st.id });
+
+    layoutChain(st, row.cable, lineStartX, cableY, instructions, 0);
+    maxRight = Math.max(maxRight, lineStartX + m.w + 180);
+    curY += rowH + T.ROW_GAP;
+  });
+
+  curY -= T.ROW_GAP;
+
+  const width = Math.max(maxRight, lineStartX + 320) + 24;
+  /* 上下巷道壁：两条延伸线，纵向间隔按内容高度自适应 */
+  const wallTopY = T.WALL_TOP;
+  const wallBottomY = curY + T.BOTTOM_PAD;
+  const height = wallBottomY + T.WALL_GAP;
+
+  instructions.unshift({
+    type: 'title', x: T.START_X, y: 8,
+    text: face.faceName || '未命名头面',
+    time: fmtTime(face.lastModified) ? '最后修改 ' + fmtTime(face.lastModified) : ''
+  });
+  instructions.unshift(
+    { type: 'line', x1: 0, y1: wallBottomY, x2: width, y2: wallBottomY, color: '#7b8796', width: 2 },
+    { type: 'line', x1: 0, y1: wallTopY, x2: width, y2: wallTopY, color: '#7b8796', width: 2 }
+  );
+
+  return { instructions, width, height };
+}
+
+function renderTunnelView(resetScroll) {
+  const cv = document.getElementById('canvas');
+  cv.classList.remove('card-mode');
+  cv.innerHTML = '';
+
+  const f = activeFace();
+  if (!f) {
+    cv.innerHTML = '<div class="hint" style="padding:24px;">尚未选择头面。</div>';
+    return;
+  }
+  if (!f.stations.length) {
+    cv.innerHTML = '<div class="hint" style="padding:24px;">当前头面暂无分站。</div>';
+    return;
+  }
+
+  const layout = computeTunnelLayout(f);
+  const wrapper = el('div', 'tunnel-wrapper');
+  wrapper.style.width = layout.width + 'px';
+  wrapper.style.height = layout.height + 'px';
+
+  layout.instructions.forEach(inst => {
+    const e = createTunnelElement(inst);
+    if (e) wrapper.appendChild(e);
+  });
+
+  /* 手机端默认按屏宽缩放，避免长图必须横向拖动 */
+  let scale = 1;
+  const avail = cv.clientWidth - 12;
+  if (tunnelFit && isMobile() && avail > 0 && layout.width > avail) {
+    scale = Math.max(0.35, avail / layout.width);
+  }
+
+  if (scale < 1) {
+    const zoom = el('div', 'tunnel-zoom');
+    zoom.style.width = Math.round(layout.width * scale) + 'px';
+    zoom.style.height = Math.round(layout.height * scale) + 'px';
+    wrapper.style.transform = 'scale(' + scale + ')';
+    wrapper.style.transformOrigin = '0 0';
+    wrapper.style.margin = '0';
+    zoom.appendChild(wrapper);
+    cv.appendChild(zoom);
+  } else {
+    cv.appendChild(wrapper);
+  }
+
+  if (resetScroll) { cv.scrollLeft = 0; cv.scrollTop = 0; }
+}
+
+function createTunnelElement(inst) {
+  const T = TUNNEL;
+
+  if (inst.type === 'title') {
+    const d = el('div', 'tunnel-title');
+    d.style.left = inst.x + 'px';
+    d.style.top = inst.y + 'px';
+    d.textContent = inst.text;
+    if (inst.time) {
+      const s = el('span', 't-time');
+      s.textContent = inst.time;
+      d.appendChild(s);
+    }
+    return d;
+  }
+
+  if (inst.type === 'line') {
+    const d = el('div', 'tunnel-el');
+    const w = inst.width || 3;
+    if (inst.y1 === inst.y2) {
+      d.style.left = Math.min(inst.x1, inst.x2) + 'px';
+      d.style.top = (inst.y1 - w / 2) + 'px';
+      d.style.width = Math.abs(inst.x2 - inst.x1) + 'px';
+      d.style.height = w + 'px';
+      if (inst.dashed) {
+        d.style.background = 'transparent';
+        d.style.borderTop = w + 'px dashed ' + inst.color;
+        d.style.height = '0';
+      } else {
+        d.style.background = inst.color;
+      }
+    } else {
+      d.style.left = (inst.x1 - w / 2) + 'px';
+      d.style.top = Math.min(inst.y1, inst.y2) + 'px';
+      d.style.width = w + 'px';
+      d.style.height = Math.abs(inst.y2 - inst.y1) + 'px';
+      if (inst.dashed) {
+        d.style.background = 'transparent';
+        d.style.borderLeft = w + 'px dashed ' + inst.color;
+        d.style.width = '0';
+      } else {
+        d.style.background = inst.color;
+      }
+    }
+    return d;
+  }
+
+  if (inst.type === 'dot') {
+    const d = el('div', 'tunnel-el tunnel-dot');
+    d.style.left = (inst.x - inst.r) + 'px';
+    d.style.top = (inst.y - inst.r) + 'px';
+    d.style.width = (inst.r * 2) + 'px';
+    d.style.height = (inst.r * 2) + 'px';
+    d.style.background = '#22303f';
+    if (sel && sel.kind === 'box' && sel.cableId === inst.cableId) d.classList.add('selected');
+    d.onclick = e => {
+      e.stopPropagation();
+      sel = { kind: 'box', stationId: inst.stationId, cableId: inst.cableId };
+      render();
+    };
+    return d;
+  }
+
+  if (inst.type === 'probe') {
+    const d = el('div', 'tunnel-probe');
+    d.style.left = inst.x + 'px';
+    d.style.top = (inst.y - 10) + 'px';
+    d.style.height = '20px';
+    d.style.lineHeight = '20px';
+    d.style.color = PROBE_TEXT_COLOR[inst.color] || PROBE_TEXT_COLOR['红'];
+    d.textContent = inst.text;
+    if (sel && sel.kind === 'probe' && sel.cableId === inst.cableId) d.classList.add('selected');
+    d.onclick = e => {
+      e.stopPropagation();
+      sel = { kind: 'probe', stationId: inst.stationId, cableId: inst.cableId };
+      render();
+    };
+    return d;
+  }
+
+  if (inst.type === 'addbox') {
+    const d = el('div', 'tunnel-add');
+    d.style.left = inst.x + 'px';
+    d.style.top = (inst.y - 10) + 'px';
+    d.style.height = '20px';
+    d.style.lineHeight = '20px';
+    d.textContent = '＋ 接线盒';
+    d.onclick = e => {
+      e.stopPropagation();
+      const st = getStation(inst.stationId);
+      const c = st ? getCable(st, inst.cableId) : null;
+      if (st && c) attachBoxFlow(st, c);
+    };
+    return d;
+  }
+
+  if (inst.type === 'snode') {
+    const d = el('div', 'tunnel-el tunnel-dot');
+    d.style.left = (inst.x - inst.r) + 'px';
+    d.style.top = (inst.y - inst.r) + 'px';
+    d.style.width = (inst.r * 2) + 'px';
+    d.style.height = (inst.r * 2) + 'px';
+    d.style.background = '#22303f';
+    if (sel && sel.kind === 'station' && sel.stationId === inst.stationId) d.classList.add('selected');
+    d.onclick = e => {
+      e.stopPropagation();
+      sel = { kind: 'station', stationId: inst.stationId };
+      render();
+    };
+    return d;
+  }
+
+  if (inst.type === 'text') {
+    const d = el('div', 'tunnel-text');
+    const w = inst.maxW || 160;
+    let left = inst.x;
+    if (inst.align === 'center') left = inst.x - w / 2;
+    else if (inst.align === 'right') left = inst.x - w;
+    d.style.left = left + 'px';
+    d.style.width = w + 'px';
+    d.style.textAlign = inst.align || 'left';
+
+    const lines = inst.lines || [];
+    const blockH = lines.length * T.TEXT_LINE_H;
+    d.style.top = (inst.baseline === 'middle' ? inst.y - blockH / 2 : inst.y) + 'px';
+
+    lines.forEach(l => {
+      const line = el('div', 'tln');
+      line.style.fontSize = (l.size || T.FONT_MAIN) + 'px';
+      line.style.lineHeight = T.TEXT_LINE_H + 'px';
+      line.style.height = T.TEXT_LINE_H + 'px';
+      line.textContent = l.text;
+      if (l.bold) line.style.fontWeight = 'bold';
+      if (l.italic) line.style.fontStyle = 'italic';
+      if (l.color) line.style.color = l.color;
+      d.appendChild(line);
+    });
+
+    if (inst.stationId) {
+      d.style.cursor = 'pointer';
+      d.onclick = e => {
+        e.stopPropagation();
+        sel = { kind: 'station', stationId: inst.stationId };
+        render();
+      };
+    }
+    return d;
+  }
+
+  return null;
+}
+
+/* =========================================================
+   属性面板
+   ========================================================= */
+function renderInspector() {
+  const root = document.getElementById('inspector');
+  root.innerHTML = '';
+
+  /* 手机端抽屉把手 + 关闭 */
+  if (isMobile()) {
+    const bar = el('div', 'sheet-bar');
+    const grip = el('div', 'sheet-grip');
+    const close = el('button', 'sheet-close');
+    close.type = 'button';
+    close.textContent = '×';
+    close.onclick = () => { sel = null; render(); };
+    bar.appendChild(grip);
+    bar.appendChild(close);
+    root.appendChild(bar);
+  }
+
+  const t = el('div', 'insp-title');
+  t.textContent = viewMode === 'tunnel' ? '属性面板（只读）' : '属性面板';
+  root.appendChild(t);
+
+  if (viewMode === 'tunnel') {
+    const tip = el('div', 'hint');
+    tip.style.background = '#f2f7ff';
+    tip.style.padding = '8px 10px';
+    tip.style.borderRadius = '7px';
+    tip.style.marginBottom = '12px';
+    tip.textContent = '巷道视图为只读。编辑请点击顶部“卡片视图”切换。';
+    root.appendChild(tip);
+  }
+
+  if (!sel) {
+    root.appendChild(el('div', 'hint', '在左侧栏或图面区选择分站、线缆、接线盒、口或探头。'));
+    return;
+  }
+  const st = getStation(sel.stationId);
+  if (!st) { sel = null; return renderInspector(); }
+  if (sel.kind === 'station') return renderStationInspector(root, st);
+
+  const cable = getCable(st, sel.cableId);
+  if (!cable) { sel = null; return renderInspector(); }
+  if (sel.kind === 'cable') return renderCableInspector(root, st, cable);
+  if (sel.kind === 'box') return renderBoxInspector(root, st, cable);
+  if (sel.kind === 'port') return renderPortInspector(root, st, cable);
+  if (sel.kind === 'probe') return renderProbeInspector(root, st, cable);
+}
+
+function fieldRow(label, ctrl) {
+  const w = el('div', 'field-row');
+  const l = el('label'); l.textContent = label;
+  w.appendChild(l); w.appendChild(ctrl);
+  return w;
+}
+function textInput(value, onchange, placeholder) {
+  if (viewMode === 'tunnel') {
+    return roText(value ? String(value) : '—');
+  }
+  const i = document.createElement('input');
+  i.className = 'ctl'; i.type = 'text';
+  i.value = value == null ? '' : value;
+  i.placeholder = placeholder || '';
+  i.addEventListener('change', () => onchange(i.value));
+  return i;
+}
+function selectInput(options, value, onchange) {
+  if (viewMode === 'tunnel') {
+    const o = options.find(x => (Array.isArray(x) ? x[0] : x) === value);
+    const label = o ? (Array.isArray(o) ? o[1] : o) : (value || '—');
+    return roText(label);
+  }
+  const s = document.createElement('select');
+  s.className = 'ctl';
+  options.forEach(o => {
+    const v = Array.isArray(o) ? o[0] : o;
+    const t = Array.isArray(o) ? o[1] : o;
+    const op = document.createElement('option');
+    op.value = v; op.textContent = t;
+    s.appendChild(op);
+  });
+  s.value = value;
+  s.addEventListener('change', () => onchange(s.value));
+  return s;
+}
+function roText(v) { const d = el('div', 'ro'); d.textContent = v; return d; }
+function btn(text, kind, onclick) {
+  if (viewMode === 'tunnel') {
+    const s = el('span');
+    s.style.display = 'none';
+    return s;
+  }
+  const b = el('button', 'btn' + (kind ? ' ' + kind : ''));
+  b.textContent = text; b.onclick = onclick; return b;
+}
+function sectionTitle(txt) { const d = el('div', 'insp-sec'); d.textContent = txt; return d; }
+
+function renderStationInspector(root, st) {
+  root.appendChild(sectionTitle('分站'));
+  root.appendChild(fieldRow('分站号', textInput(st.stationNo, v => { st.stationNo = v; touch(); renderSidebar(); renderCanvas(); }, '如 1 号分站')));
+  root.appendChild(fieldRow('分站口', textInput(st.stationPort, v => { st.stationPort = v; touch(); renderSidebar(); renderCanvas(); }, '如 1#口')));
+  root.appendChild(fieldRow('线缆数量', roText(st.cables.length + ' 根')));
+
+  const bar = el('div', 'btn-row');
+  bar.appendChild(btn('敷设线缆', 'primary', () => openCableDialog(st, null, null)));
+  bar.appendChild(btn('删除分站', 'danger', () => {
+    if (!confirm('删除分站“' + (st.stationNo || '') + '”将连带删除其下所有线缆、接线盒、分支支线与探头，确定？')) return;
+    const f = activeFace();
+    f.stations = f.stations.filter(s => s.id !== st.id);
+    sel = null; touch(); render(); toast('已删除分站');
+  }));
+  root.appendChild(bar);
+}
+
+function renderCableInspector(root, st, cable) {
+  root.appendChild(sectionTitle('线缆'));
+  root.appendChild(fieldRow('来源', roText(sourceText(st, cable))));
+  root.appendChild(fieldRow('线缆标识', textInput(cable.label, v => { cable.label = v; touch(); renderCanvas(); }, '如 A-1')));
+  root.appendChild(fieldRow('颜色', selectInput([['', '继承上级'], '黄', '蓝', '黑', '其他'], cable.color, v => { cable.color = v; touch(); renderCanvas(); })));
+
+  const ph = '留空继承上级：' + (inheritedCores(st, cable) || '无');
+  root.appendChild(fieldRow('芯数', textInput(cable.cores, v => { cable.cores = v; touch(); renderCanvas(); }, ph)));
+  root.appendChild(fieldRow('长度（米）', textInput(cable.length, v => { cable.length = v; touch(); renderCanvas(); }, '选填，留空不显示')));
+  root.appendChild(fieldRow('状态', selectInput(['在用', '备用'], cable.status, v => { cable.status = v; touch(); renderCanvas(); })));
+  root.appendChild(fieldRow('去向', selectInput([['box', '接线盒'], ['probe', '探头']], cable.targetType, v => changeTargetType(st, cable, v))));
+
+  if (cable.targetType === 'probe') {
+    root.appendChild(fieldRow('探头文本', textInput(cable.probeText, v => { cable.probeText = v; touch(); renderCanvas(); }, '自由填写')));
+    root.appendChild(fieldRow('探头颜色', selectInput([['红', '红色'], ['黄', '黄色'], ['蓝', '蓝色'], ['绿', '绿色']], cable.probeColor || '红', v => { cable.probeColor = v; touch(); renderCanvas(); })));
+  } else if (cable.box) {
+    root.appendChild(el('div', 'hint', '该线缆末端已接接线盒。'));
+    const b = el('div', 'btn-row');
+    b.appendChild(btn('选中接线盒', '', () => { sel = { kind: 'box', stationId: st.id, cableId: cable.id }; render(); }));
+    root.appendChild(b);
+  } else {
+    const b = el('div', 'btn-row');
+    b.appendChild(btn('延伸（接出接线盒）', 'primary', () => attachBoxFlow(st, cable)));
+    root.appendChild(b);
+  }
+
+  root.appendChild(el('div', 'divider'));
+  const bar = el('div', 'btn-row');
+  bar.appendChild(btn('删除线缆', 'danger', () => {
+    const set = collectDownstream(st, cable.id);
+    const down = set.size - 1;
+    const msg = down > 0
+      ? '删除该线缆将连带删除其末端接线盒及全部下游线缆（共 ' + down + ' 根），确定？'
+      : '确定删除该线缆？';
+    if (!confirm(msg)) return;
+    deleteCableAndDownstream(st, cable.id);
+    sel = null; touch(); render(); toast('已删除线缆');
+  }));
+  root.appendChild(bar);
+}
+
+function changeTargetType(st, cable, v) {
+  if (v === cable.targetType) return;
+  if (cable.box) {
+    if (!confirm('切换去向将删除该线缆末端的接线盒及其所有分支支线，确定？')) { renderInspector(); return; }
+    removeBoxCascade(st, cable);
+  }
+  cable.targetType = v;
+  if (v === 'box' && !cable.box) cable.box = makeBox('2', '', '', '', '', cable.id);
+  if (v === 'probe') { cable.probeText = cable.probeText || ''; cable.probeColor = cable.probeColor || '红'; }
+  touch(); render(); toast('已切换去向');
+}
+
+function renderBoxInspector(root, st, cable) {
+  const box = cable.box;
+  if (!box) {
+    root.appendChild(sectionTitle('接线盒'));
+    root.appendChild(el('div', 'hint', '该线缆末端暂无接线盒。'));
+    const b = el('div', 'btn-row');
+    b.appendChild(btn('延伸（接出接线盒）', 'primary', () => attachBoxFlow(st, cable)));
+    root.appendChild(b); return;
+  }
+
+  root.appendChild(sectionTitle('接线盒'));
+  root.appendChild(fieldRow('通数', selectInput([['2', '两通'], ['3', '三通'], ['4', '四通']], box.type, v => changeBoxType(st, cable, v))));
+  root.appendChild(fieldRow('盒标识', textInput(box.boxLabel, v => { box.boxLabel = v; touch(); renderCanvas(); }, '如 B1')));
+  root.appendChild(fieldRow('风筒', textInput(box.duct, v => { box.duct = v; touch(); renderCanvas(); }, '选填')));
+  root.appendChild(fieldRow('管路', textInput(box.pipe, v => { box.pipe = v; touch(); renderCanvas(); }, '选填')));
+  root.appendChild(fieldRow('备注', textInput(box.remark, v => { box.remark = v; touch(); renderCanvas(); }, '选填')));
+
+  root.appendChild(el('div', 'hint', '口1 = 主线入，口2 = 主线出（横向），口3+ = 分支出（纵向）。'));
+
+  root.appendChild(sectionTitle('盒口一览'));
+  box.ports.forEach(p => {
+    const line = el('div', 'field-row');
+    const b = el('button', 'btn tiny');
+    let txt = p.portNo + ' · ' + p.direction;
+    if (isMainOutPort(p.portNo)) txt += ' · 主链出';
+    else if (p.direction === '出') txt += ' · 分支出';
+    txt += ' · ' + p.state;
+    if (p.state !== '封堵' && p.cableId) {
+      const ch = getCable(st, p.cableId);
+      txt += ' → ' + (ch ? (ch.label || '未命名线缆') : '（缺失）');
+    }
+    b.textContent = txt; b.style.textAlign = 'left';
+    b.onclick = () => { sel = { kind: 'port', stationId: st.id, cableId: cable.id, portNo: p.portNo }; render(); };
+    line.appendChild(b); root.appendChild(line);
+  });
+
+  root.appendChild(el('div', 'divider'));
+  const bar = el('div', 'btn-row');
+  bar.appendChild(btn('删除接线盒', 'danger', () => {
+    const kids = box.ports.filter(p => p.direction === '出').map(p => p.cableId).filter(Boolean);
+    let total = 0;
+    kids.forEach(k => { total += collectDownstream(st, k).size; });
+    const msg = total > 0
+      ? '删除接线盒将连带删除其所有分支支线及下游（共 ' + total + ' 根线缆），确定？'
+      : '确定删除该接线盒？';
+    if (!confirm(msg)) return;
+    removeBoxCascade(st, cable);
+    sel = { kind: 'cable', stationId: st.id, cableId: cable.id };
+    touch(); render(); toast('已删除接线盒');
+  }));
+  root.appendChild(bar);
+}
+
+function changeBoxType(st, cable, v) {
+  const box = cable.box;
+  const n = parseInt(v, 10);
+  const cur = box.ports.length;
+  if (n === cur) return;
+
+  if (n < cur) {
+    for (let i = n; i < cur; i++) {
+      if (box.ports[i].cableId) {
+        alert('请先删除 ' + box.ports[i].portNo + ' 上连接的线缆，再减少通数。');
+        renderInspector(); return;
+      }
+    }
+    box.ports = box.ports.slice(0, n);
+  } else {
+    for (let i = cur; i < n; i++) box.ports.push({ portNo: '口 ' + (i + 1), direction: '出', state: '使用', cableId: '' });
+  }
+  box.type = String(n);
+  touch(); render(); toast('通数已改为 ' + ({ 2: '两通', 3: '三通', 4: '四通' })[n]);
+}
+
+function renderPortInspector(root, st, cable) {
+  const box = cable.box;
+  if (!box) { root.appendChild(el('div', 'hint', '该线缆末端暂无接线盒。')); return; }
+  const port = box.ports.find(p => p.portNo === sel.portNo);
+  if (!port) { root.appendChild(el('div', 'hint', '该口已不存在。')); return; }
+
+  root.appendChild(sectionTitle('接线盒口'));
+  root.appendChild(fieldRow('所属盒', roText((box.boxLabel || '未命名盒') + ' · ' + port.portNo)));
+  root.appendChild(fieldRow('方向', roText(port.direction)));
+  root.appendChild(fieldRow('口类型', roText(port.direction === '入' ? '主线入' : (isMainOutPort(port.portNo) ? '主线出（横向）' : '分支出（纵向）'))));
+  root.appendChild(fieldRow('状态', roText(port.state)));
+
+  if (port.direction === '入') {
+    root.appendChild(el('div', 'hint', '入线口，连接上级线缆：' + (cable.label || '未命名')));
+    const b0 = el('div', 'btn-row');
+    b0.appendChild(btn('选中该线缆', '', () => { sel = { kind: 'cable', stationId: st.id, cableId: cable.id }; render(); }));
+    root.appendChild(b0); return;
+  }
+  if (port.state === '封堵') {
+    root.appendChild(el('div', 'hint', '该口已封堵，未关联任何线缆。'));
+    const b = el('div', 'btn-row');
+    b.appendChild(btn('改为使用', 'primary', () => { port.state = '使用'; touch(); render(); toast('已改为使用'); }));
+    root.appendChild(b); return;
+  }
+  if (port.cableId) {
+    const ch = getCable(st, port.cableId);
+    root.appendChild(fieldRow('关联线缆', roText(ch ? (ch.label || '未命名线缆') : '（缺失）')));
+    const b = el('div', 'btn-row');
+    if (ch) b.appendChild(btn('选中该线缆', 'primary', () => { sel = { kind: 'cable', stationId: st.id, cableId: ch.id }; render(); }));
+    root.appendChild(b); return;
+  }
+
+  if (isMainOutPort(port.portNo)) {
+    root.appendChild(el('div', 'hint', '主线出口，可延伸主缆（横向串联下一个盒）或封堵。'));
+    const b = el('div', 'btn-row');
+    b.appendChild(btn('延伸主缆（横向）', 'primary', () => openCableDialog(st, cable, port)));
+    b.appendChild(btn('封堵', 'danger', () => { port.state = '封堵'; port.cableId = ''; touch(); render(); toast('该口已封堵'); }));
+    root.appendChild(b);
+  } else {
+    root.appendChild(el('div', 'hint', '分支出口，可拉出支线（纵向向下）或封堵。'));
+    const b = el('div', 'btn-row');
+    b.appendChild(btn('拉出支线（纵向）', 'primary', () => openCableDialog(st, cable, port)));
+    b.appendChild(btn('封堵', 'danger', () => { port.state = '封堵'; port.cableId = ''; touch(); render(); toast('该口已封堵'); }));
+    root.appendChild(b);
+  }
+}
+
+function renderProbeInspector(root, st, cable) {
+  root.appendChild(sectionTitle('探头'));
+  root.appendChild(fieldRow('所属线缆', roText(cable.label || '未命名线缆')));
+  root.appendChild(fieldRow('探头文本', textInput(cable.probeText, v => { cable.probeText = v; touch(); renderCanvas(); }, '自由填写，如 CH4-01')));
+  root.appendChild(fieldRow('探头颜色', selectInput([['红', '红色'], ['黄', '黄色'], ['蓝', '蓝色'], ['绿', '绿色']], cable.probeColor || '红', v => { cable.probeColor = v; touch(); renderCanvas(); })));
+
+  root.appendChild(el('div', 'divider'));
+  const b = el('div', 'btn-row');
+  b.appendChild(btn('删除该探头（含下游）', 'danger', () => {
+    const set = collectDownstream(st, cable.id);
+    const down = set.size - 1;
+    const msg = down > 0
+      ? '删除该探头将连带删除其所在线缆及全部下游（共 ' + down + ' 根线缆），确定？'
+      : '确定删除该探头及其线缆？';
+    if (!confirm(msg)) return;
+    deleteCableAndDownstream(st, cable.id);
+    sel = null; touch(); render(); toast('已删除探头');
+  }));
+  root.appendChild(b);
+}
+
+/* =========================================================
+   删除级联
+   ========================================================= */
+function deleteCableAndDownstream(st, cableId) {
+  const set = collectDownstream(st, cableId);
+  st.cables.forEach(c => {
+    if (!c.box) return;
+    c.box.ports.forEach(p => {
+      if (set.has(p.cableId)) {
+        p.cableId = '';
+        if (p.direction === '出') p.state = '使用';
+      }
+    });
+  });
+  st.cables = st.cables.filter(c => !set.has(c.id));
+}
+
+function removeBoxCascade(st, cable) {
+  if (!cable.box) return;
+  const kids = cable.box.ports.filter(p => p.direction === '出').map(p => p.cableId).filter(Boolean);
+  const set = new Set();
+  kids.forEach(k => collectDownstream(st, k, set));
+  st.cables.forEach(c => {
+    if (!c.box) return;
+    c.box.ports.forEach(p => {
+      if (set.has(p.cableId)) {
+        p.cableId = '';
+        if (p.direction === '出') p.state = '使用';
+      }
+    });
+  });
+  st.cables = st.cables.filter(c => !set.has(c.id));
+  cable.box = null;
+}
+
+/* =========================================================
+   弹窗
+   ========================================================= */
+function closeModal() {
+  document.getElementById('mask').classList.remove('show');
+  document.getElementById('modal').innerHTML = '';
+}
+
+function openModal(title, fields, onOk) {
+  const mask = document.getElementById('mask');
+  const box = document.getElementById('modal');
+  box.innerHTML = '';
+  const h = el('h3'); h.textContent = title; box.appendChild(h);
+  const body = el('div', 'modal-body');
+  const inputs = {};
+  fields.forEach(f => {
+    const wrap = el('div', 'field-row');
+    const lab = el('label'); lab.textContent = f.label;
+    let inp;
+    if (f.type === 'select') {
+      inp = document.createElement('select'); inp.className = 'ctl';
+      (f.options || []).forEach(o => {
+        const v = Array.isArray(o) ? o[0] : o;
+        const t = Array.isArray(o) ? o[1] : o;
+        const op = document.createElement('option'); op.value = v; op.textContent = t; inp.appendChild(op);
+      });
+      inp.value = f.value != null ? f.value : '';
+    } else {
+      inp = document.createElement('input'); inp.className = 'ctl'; inp.type = 'text';
+      inp.value = f.value != null ? f.value : '';
+      inp.placeholder = f.placeholder || '';
+    }
+    inputs[f.key] = inp;
+    wrap.appendChild(lab); wrap.appendChild(inp); body.appendChild(wrap);
+  });
+  box.appendChild(body);
+
+  const foot = el('div', 'modal-foot');
+  const cancel = el('button', 'btn'); cancel.textContent = '取消';
+  const ok = el('button', 'btn primary'); ok.textContent = '确定';
+  cancel.onclick = closeModal;
+  ok.onclick = () => {
+    const vals = {};
+    for (const k in inputs) vals[k] = inputs[k].value;
+    if (onOk(vals) !== false) closeModal();
+  };
+  foot.appendChild(cancel); foot.appendChild(ok); box.appendChild(foot);
+  mask.classList.add('show');
+  const first = body.querySelector('input,select');
+  if (first) setTimeout(() => first.focus(), 30);
+}
+
+/* =========================================================
+   业务操作
+   ========================================================= */
+function addStationFlow() {
+  const f = activeFace();
+  if (!f) { toast('请先新建或导入头面'); return; }
+  openModal('添加分站', [
+    { key: 'stationNo', label: '分站号', type: 'text', value: '', placeholder: '如 1' },
+    { key: 'stationPort', label: '分站口', type: 'text', value: '', placeholder: '如 1#口' }
+  ], vals => {
+    const no = (vals.stationNo || '').trim();
+    const port = (vals.stationPort || '').trim();
+    if (!no) { alert('请填写分站号'); return false; }
+    const st = { id: uid(), stationNo: no, stationPort: port, cables: [] };
+    f.stations.push(st);
+    sel = { kind: 'station', stationId: st.id };
+    touch(); render();
+    const sameCount = f.stations.filter(s => s.stationNo === no).length;
+    if (sameCount > 1) {
+      toast('已添加，分站 ' + no + ' 现有 ' + sameCount + ' 个口，合并展示');
+    } else {
+      toast('已添加分站');
+    }
+    return true;
+  });
+}
+
+function attachBoxFlow(st, cable) {
+  const defaultBoxLabel = (cable.box && cable.box.boxLabel) || cable.label || '';
+  openModal('接出接线盒', [
+    { key: 'type', label: '通数', type: 'select', options: [['2', '两通（入+主链出）'], ['3', '三通（入+主链出+1分支）'], ['4', '四通（入+主链出+2分支）']], value: '2' },
+    { key: 'boxLabel', label: '盒标识', type: 'text', value: defaultBoxLabel, placeholder: '如 B1' },
+    { key: 'duct', label: '风筒', type: 'text', value: '', placeholder: '选填' },
+    { key: 'pipe', label: '管路', type: 'text', value: '', placeholder: '选填' },
+    { key: 'remark', label: '备注', type: 'text', value: '', placeholder: '选填' }
+  ], vals => {
+    cable.box = makeBox(vals.type, vals.boxLabel.trim(), vals.duct.trim(), vals.pipe.trim(), vals.remark.trim(), cable.id);
+    cable.targetType = 'box';
+    sel = { kind: 'box', stationId: st.id, cableId: cable.id };
+    touch(); render(); toast('已接出接线盒'); return true;
+  });
+}
+
+function openCableDialog(st, parentCable, port) {
+  const mask = document.getElementById('mask');
+  const box = document.getElementById('modal');
+  box.innerHTML = '';
+
+  let defaultLabel = '';
+  if (parentCable && parentCable.label) {
+    defaultLabel = parentCable.label;
+    if (port) {
+      const num = (port.portNo.match(/\d+/) || [''])[0];
+      if (num) defaultLabel += '-' + num;
+    }
+  }
+
+  let defaultBoxLabel = '';
+  if (parentCable) {
+    if (parentCable.box && parentCable.box.boxLabel) defaultBoxLabel = parentCable.box.boxLabel;
+    else if (parentCable.label) defaultBoxLabel = parentCable.label;
+  }
+
+  const data = {
+    label: defaultLabel,
+    color: '黄',
+    cores: '4',
+    length: '120',
+    status: '在用',
+    targetType: 'box',
+    boxType: '2',
+    boxLabel: defaultBoxLabel,
+    duct: '', pipe: '', remark: '',
+    probeText: '', probeColor: '红'
+  };
+
+  const title = el('h3');
+  title.textContent = port
+    ? (isMainOutPort(port.portNo) ? '延伸主缆（' + port.portNo + '）' : '拉出支线（' + port.portNo + '）')
+    : '敷设线缆';
+  box.appendChild(title);
+
+  const body = el('div', 'modal-body');
+  box.appendChild(body);
+
+  function inputFor(key, placeholder) {
+    const i = document.createElement('input');
+    i.className = 'ctl'; i.type = 'text';
+    i.value = data[key] == null ? '' : data[key];
+    i.placeholder = placeholder || '';
+    i.addEventListener('input', () => { data[key] = i.value; });
+    return i;
+  }
+  function selectFor(key, opts) {
+    const s = document.createElement('select');
+    s.className = 'ctl';
+    opts.forEach(o => {
+      const v = Array.isArray(o) ? o[0] : o;
+      const t = Array.isArray(o) ? o[1] : o;
+      const op = document.createElement('option'); op.value = v; op.textContent = t; s.appendChild(op);
+    });
+    s.value = data[key];
+    s.addEventListener('change', () => { data[key] = s.value; paint(); });
+    return s;
+  }
+
+  function paint() {
+    body.innerHTML = '';
+    body.appendChild(fieldRow('线缆标识', inputFor('label', '如 A-1')));
+    body.appendChild(fieldRow('颜色', selectFor('color', ['黄', '蓝', '黑', '其他'])));
+    body.appendChild(fieldRow('芯数', inputFor('cores',
+      parentCable ? ('留空继承：' + (effectiveCores(st, parentCable) || '无')) : '默认 4 芯')));
+    body.appendChild(fieldRow('长度（米）', inputFor('length', '默认 120 米，可清空')));
+    body.appendChild(fieldRow('状态', selectFor('status', ['在用', '备用'])));
+    body.appendChild(fieldRow('去向', selectFor('targetType', [['box', '接线盒'], ['probe', '探头']])));
+
+    if (data.targetType === 'box') {
+      body.appendChild(fieldRow('通数', selectFor('boxType', [['2', '两通'], ['3', '三通'], ['4', '四通']])));
+      body.appendChild(fieldRow('盒标识', inputFor('boxLabel', '如 B1')));
+      body.appendChild(fieldRow('风筒', inputFor('duct', '选填')));
+      body.appendChild(fieldRow('管路', inputFor('pipe', '选填')));
+      body.appendChild(fieldRow('备注', inputFor('remark', '选填')));
+    } else {
+      body.appendChild(fieldRow('探头文本', inputFor('probeText', '自由填写')));
+      body.appendChild(fieldRow('探头颜色', selectFor('probeColor', [['红', '红色'], ['黄', '黄色'], ['蓝', '蓝色'], ['绿', '绿色']])));
+    }
+  }
+  paint();
+
+  const foot = el('div', 'modal-foot');
+  const cancel = el('button', 'btn'); cancel.textContent = port ? '取消' : '结束添加';
+  const ok = el('button', 'btn primary'); ok.textContent = '确定';
+
+  cancel.onclick = closeModal;
+  ok.onclick = () => {
+    const cable = {
+      id: uid(),
+      fromCableId: parentCable ? parentCable.id : '',
+      fromPortNo: port ? port.portNo : '',
+      label: (data.label || '').trim(),
+      color: data.color,
+      cores: (data.cores || '').trim(),
+      length: (data.length || '').trim(),
+      status: data.status,
+      targetType: data.targetType,
+      probeText: data.targetType === 'probe' ? (data.probeText || '').trim() : '',
+      probeColor: data.targetType === 'probe' ? (data.probeColor || '红') : '红',
+      box: null
+    };
+    if (data.targetType === 'box') {
+      cable.box = makeBox(data.boxType, (data.boxLabel || '').trim(), (data.duct || '').trim(), (data.pipe || '').trim(), (data.remark || '').trim(), cable.id);
+    }
+    st.cables.push(cable);
+    if (port) { port.cableId = cable.id; port.state = '使用'; }
+
+    sel = { kind: cable.box ? 'box' : 'probe', stationId: st.id, cableId: cable.id };
+    touch();
+
+    if (!port) {
+      data.label = '';
+      data.color = '黄'; data.cores = '4'; data.length = '120'; data.status = '在用';
+      data.targetType = 'box'; data.boxType = '2'; data.boxLabel = '';
+      data.duct = ''; data.pipe = ''; data.remark = '';
+      data.probeText = ''; data.probeColor = '红';
+      paint();
+      render();
+      toast('已添加，可继续添加；点“结束添加”关闭');
+    } else {
+      closeModal();
+      render();
+      toast('线缆已敷设');
+    }
+  };
+
+  foot.appendChild(cancel); foot.appendChild(ok);
+  box.appendChild(foot);
+
+  if (!port) {
+    const hint = el('div', 'modal-hint');
+    hint.textContent = '提示：分站直出线缆添加后会保留本窗口，可连续添加多根；完成后点“结束添加”。';
+    box.appendChild(hint);
+  }
+
+  mask.classList.add('show');
+  const first = body.querySelector('input,select');
+  if (first) setTimeout(() => first.focus(), 30);
+}
+
+/* =========================================================
+   卡片视图 Canvas 导出
+   ========================================================= */
+const BAR_W = 150;
+const BAR_PAD_TOP = 20;
+const BAR_TAG_H = 18;
+const BAR_GAP = 6;
+const BAR_LINE_Y = BAR_PAD_TOP + BAR_TAG_H + BAR_GAP;
+const BAR_H = BAR_LINE_Y + 3;
+
+const BOX_W = 158;
+const BOX_PAD = 8;
+const BOX_HEAD_H = 20;
+const BOX_PORT_GAP = 5;
+const BOX_PORT_H = 22;
+
+const BOX_PORT1_CENTER_Y = BOX_PAD + BOX_HEAD_H + BOX_PORT_GAP + BOX_PORT_H / 2;
+const BOX_PORT2_CENTER_Y = BOX_PORT1_CENTER_Y + BOX_PORT_H + BOX_PORT_GAP;
+
+const PROBE_W = 140;
+const PROBE_H = 28;
+const ADD_W = 140;
+const ADD_H = 28;
+
+const H_GAP = 16;
+const V_GAP = 18;
+const BRANCH_OFFSET = 12;
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function measureBox(box) {
+  let h = BOX_PAD + BOX_HEAD_H + BOX_PORT_GAP;
+  h += box.ports.length * BOX_PORT_H + (box.ports.length - 1) * BOX_PORT_GAP;
+  let metaLines = 0;
+  if (box.duct) metaLines++;
+  if (box.pipe) metaLines++;
+  if (box.remark) metaLines++;
+  if (metaLines > 0) h += 8 + metaLines * 16;
+  h += BOX_PAD;
+  return { w: BOX_W, h: h };
+}
+
+function layoutCable(st, cable) {
+  let endW, endH, endType;
+  if (cable.box) {
+    const m = measureBox(cable.box);
+    endW = m.w; endH = m.h; endType = 'box';
+  } else if (cable.targetType === 'probe') {
+    endW = PROBE_W; endH = PROBE_H; endType = 'probe';
+  } else {
+    endW = ADD_W; endH = ADD_H; endType = 'add';
+  }
+
+  let hKids = [];
+  let hW = 0;
+  let hMaxH = 0;
+  if (cable.box) {
+    const kids = boxChildren(st, cable, 'h');
+    let cumX = H_GAP;
+    for (const k of kids) {
+      const sub = layoutCable(st, k);
+      hKids.push({ cable: k, layout: sub, x: cumX });
+      cumX += sub.w + H_GAP;
+      hMaxH = Math.max(hMaxH, sub.h);
+    }
+    if (kids.length) hW = cumX - H_GAP;
+  }
+
+  let vKids = [];
+  let vW = 0, vH = 0;
+  if (cable.box) {
+    const kids = boxChildren(st, cable, 'v');
+    let cumY = 0;
+    let maxW = 0;
+    for (const k of kids) {
+      const sub = layoutCable(st, k);
+      vKids.push({ cable: k, layout: sub, y: cumY });
+      cumY += sub.h + V_GAP;
+      maxW = Math.max(maxW, sub.w);
+    }
+    if (kids.length) {
+      vH = cumY - V_GAP;
+      vW = BAR_W + BRANCH_OFFSET + maxW;
+    }
+  }
+
+  const rowH = Math.max(BAR_H, endH + (endType !== 'box' ? 20 : 0));
+  const mainW = BAR_W + endW + hW;
+  const totalW = Math.max(mainW, vW);
+  const vOffsetY = rowH + V_GAP;
+  let totalH = Math.max(rowH, hMaxH);
+  if (vKids.length) totalH = Math.max(totalH, vOffsetY + vH);
+
+  return {
+    cable, w: totalW, h: totalH,
+    rowH, barW: BAR_W,
+    endX: BAR_W, endY: 0, endW, endH, endType,
+    hKids, vKids,
+    vOffsetX: BAR_W + BRANCH_OFFSET,
+    vOffsetY
+  };
+}
+
+function drawCable(ctx, st, L, ox, oy) {
+  const cable = L.cable;
+  const color = effectiveColor(st, cable);
+  const c = colorHex(color);
+  const isBackup = cable.status === '备用';
+  const barX = ox, barY = oy;
+  const lineY = barY + BAR_LINE_Y;
+
+  ctx.font = '13px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#3b4654';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let tagText = cable.label || '（未命名）';
+  const cores = effectiveCores(st, cable);
+  if (cores) tagText += ' · ' + cores + '芯';
+  if (cable.length) tagText += ' · ' + cable.length + '米';
+  if (isBackup) tagText += ' 备用';
+  while (ctx.measureText(tagText).width > BAR_W - 8 && tagText.length > 1) {
+    tagText = tagText.slice(0, -1);
+  }
+  ctx.fillText(tagText, barX + BAR_W / 2, barY + BAR_PAD_TOP + BAR_TAG_H / 2);
+
+  if (isBackup) {
+    ctx.strokeStyle = '#8a94a3';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(barX, lineY + 1.5);
+    ctx.lineTo(barX + BAR_W, lineY + 1.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  } else {
+    ctx.fillStyle = c;
+    ctx.fillRect(barX, lineY, BAR_W, 3);
+  }
+
+  const connStartX = barX + BAR_W;
+  const connEndX = ox + L.endX;
+  let connY;
+  if (L.endType === 'box') connY = barY + BOX_PORT1_CENTER_Y;
+  else connY = barY + BAR_LINE_Y;
+  if (connEndX > connStartX) {
+    if (isBackup) {
+      ctx.strokeStyle = '#8a94a3';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(connStartX, connY);
+      ctx.lineTo(connEndX, connY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    } else {
+      ctx.fillStyle = c;
+      ctx.fillRect(connStartX, connY - 1.5, connEndX - connStartX, 3);
+    }
+  }
+
+  if (L.endType === 'box') {
+    drawBox(ctx, st, cable, ox + L.endX, oy + L.endY, L.endW, L.endH);
+  } else if (L.endType === 'probe') {
+    drawProbeC(ctx, cable, ox + L.endX, oy + BAR_LINE_Y - PROBE_H / 2, L.endW, L.endH);
+  } else {
+    drawAddC(ctx, ox + L.endX, oy + BAR_LINE_Y - ADD_H / 2, L.endW, L.endH);
+  }
+
+  for (const hk of L.hKids) {
+    const childX = ox + L.endX + L.endW + hk.x;
+    const childY = oy;
+    const childLineY = childY + BAR_LINE_Y;
+
+    if (L.endType === 'box') {
+      const p2Y = oy + BOX_PORT2_CENTER_Y;
+      const connStartX2 = ox + L.endX + L.endW;
+      const connEndX2 = childX;
+      const midX = (connStartX2 + connEndX2) / 2;
+
+      ctx.strokeStyle = c;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(connStartX2, p2Y);
+      ctx.lineTo(midX, p2Y);
+      ctx.lineTo(midX, childLineY);
+      ctx.lineTo(connEndX2, childLineY);
+      ctx.stroke();
+    }
+
+    drawCable(ctx, st, hk.layout, childX, childY);
+  }
+
+  if (L.vKids.length) {
+    const branchLineX = ox + BAR_W;
+    const childX = ox + L.vOffsetX;
+    const startY = oy + L.endH;
+
+    const last = L.vKids[L.vKids.length - 1];
+    const lastChildLineY = oy + L.vOffsetY + last.y + BAR_LINE_Y;
+
+    ctx.strokeStyle = c;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(branchLineX, startY);
+    ctx.lineTo(branchLineX, lastChildLineY);
+    ctx.stroke();
+
+    for (const vk of L.vKids) {
+      const childY = oy + L.vOffsetY + vk.y;
+      const childLineY = childY + BAR_LINE_Y;
+
+      ctx.beginPath();
+      ctx.moveTo(branchLineX, childLineY);
+      ctx.lineTo(childX, childLineY);
+      ctx.stroke();
+
+      drawCable(ctx, st, vk.layout, childX, childY);
+    }
+  }
+}
+
+function drawBox(ctx, st, cable, x, y, w, h) {
+  const box = cable.box;
+  roundRect(ctx, x, y, w, h, 8);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#55657a';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  const typeName = ({ 2: '两通', 3: '三通', 4: '四通' })[box.type] || '接线盒';
+  ctx.font = 'bold 14px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#1a73e8';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(typeName, x + BOX_PAD, y + BOX_PAD + BOX_HEAD_H / 2);
+
+  ctx.font = 'bold 14px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#5a6572';
+  ctx.textAlign = 'right';
+  ctx.fillText(box.boxLabel || '未命名', x + w - BOX_PAD, y + BOX_PAD + BOX_HEAD_H / 2);
+
+  let portY = y + BOX_PAD + BOX_HEAD_H + BOX_PORT_GAP;
+  ctx.font = '13px -apple-system, "Microsoft YaHei", sans-serif';
+  for (let i = 0; i < box.ports.length; i++) {
+    const p = box.ports[i];
+    const px = x + BOX_PAD;
+    const pw = w - BOX_PAD * 2;
+
+    if (p.state === '封堵') ctx.fillStyle = '#eceff3';
+    else if (p.cableId) ctx.fillStyle = '#e8f1ff';
+    else ctx.fillStyle = '#f5f8fc';
+    roundRect(ctx, px, portY, pw, BOX_PORT_H, 5);
+    ctx.fill();
+    ctx.strokeStyle = p.state === '封堵' ? '#c6cdd6' : (p.cableId ? '#9dc0f0' : '#cfd8e3');
+    ctx.lineWidth = 1;
+    ctx.setLineDash(p.state === '封堵' || !p.cableId ? [3, 2] : []);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = p.state === '封堵' ? '#9aa4b2' : (p.cableId ? '#144a8f' : '#3b4654');
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    let txt = p.portNo + ' ' + p.direction;
+    if (isMainOutPort(p.portNo)) txt += ' · 主链';
+    if (p.state === '封堵') txt += ' · 封堵';
+    else if (!p.cableId) txt += ' · 空';
+    ctx.fillText(txt, px + 8, portY + BOX_PORT_H / 2);
+
+    portY += BOX_PORT_H;
+    if (i < box.ports.length - 1) portY += BOX_PORT_GAP;
+  }
+
+  const metas = [];
+  if (box.duct) metas.push('风筒：' + box.duct);
+  if (box.pipe) metas.push('管路：' + box.pipe);
+  if (box.remark) metas.push('备注：' + box.remark);
+  if (metas.length) {
+    ctx.font = '12px -apple-system, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#7b8796';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    let my = portY + 8;
+    for (const m of metas) {
+      ctx.fillText(m, x + BOX_PAD, my);
+      my += 16;
+    }
+  }
+}
+
+function drawProbeC(ctx, cable, x, y, w, h) {
+  const colorMap = { '红': '#d93025', '黄': '#c98a00', '蓝': '#2f6fd0', '绿': '#1e8e3e' };
+  const bgMap = { '红': '#fdecea', '黄': '#fff7e6', '蓝': '#e8f1ff', '绿': '#e6f4ea' };
+  const textMap = { '红': '#a5271d', '黄': '#8a5a00', '蓝': '#1a4d99', '绿': '#166a2d' };
+  const pc = cable.probeColor || '红';
+  roundRect(ctx, x, y, w, h, h / 2);
+  ctx.fillStyle = bgMap[pc] || bgMap['红'];
+  ctx.fill();
+  ctx.strokeStyle = colorMap[pc] || colorMap['红'];
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.font = '13px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = textMap[pc] || textMap['红'];
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  let txt = cable.probeText || '（探头）';
+  while (ctx.measureText(txt).width > w - 16 && txt.length > 1) txt = txt.slice(0, -1);
+  ctx.fillText(txt, x + w / 2, y + h / 2);
+}
+
+function drawAddC(ctx, x, y, w, h) {
+  roundRect(ctx, x, y, w, h, 8);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.strokeStyle = '#9aa4b2';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font = '13px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#7b8796';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('＋ 接出接线盒', x + w / 2, y + h / 2);
+}
+
+function drawStationC(ctx, sl) {
+  const st = sl.station;
+  const cardW = 130, cardH = 60;
+  roundRect(ctx, sl.x, sl.y, cardW, cardH, 9);
+  ctx.fillStyle = '#22303f';
+  ctx.fill();
+  ctx.strokeStyle = '#33445c';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.font = 'bold 15px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#e6edf3';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('分站 ' + (st.stationNo || '--'), sl.x + 12, sl.y + 22);
+
+  ctx.font = '13px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#9fb3c8';
+  ctx.fillText('分站口 ' + (st.stationPort || '--'), sl.x + 12, sl.y + 42);
+
+  for (const c of sl.children) drawCable(ctx, st, c.layout, sl.x + cardW + 8, sl.y + c.y);
+}
+
+function trimCanvas(canvas) {
+  try {
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    /* 手机内存有限：超大图跳过逐像素裁剪，直接原图导出 */
+    if (w * h > 36000000) return canvas;
+    const img = ctx.getImageData(0, 0, w, h);
+    const d = img.data;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4;
+    for (let x = 0; x < w; x++) {
+      const i = row + x * 4;
+      if (d[i] < 250 || d[i + 1] < 250 || d[i + 2] < 250) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) return canvas;
+  const pad = 40;
+  minX = Math.max(0, minX - pad);
+  minY = Math.max(0, minY - pad);
+  maxX = Math.min(w - 1, maxX + pad);
+  maxY = Math.min(h - 1, maxY + pad);
+  const nw = maxX - minX + 1, nh = maxY - minY + 1;
+  const nc = document.createElement('canvas');
+  nc.width = nw; nc.height = nh;
+  nc.getContext('2d').drawImage(canvas, minX, minY, nw, nh, 0, 0, nw, nh);
+  return nc;
+  } catch (e) {
+    /* 内存不足 / 读像素失败：退回未裁剪的原图 */
+    return canvas;
+  }
+}
+
+function dateStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+}
+
+/* =========================================================
+   图片保存：兼容 桌面浏览器 / 手机浏览器 / APK 外壳(WebView)
+   通道顺序：原生桥 → blob 下载 → data: 下载 → 长按保存面板
+   ========================================================= */
+function isAppShell() {
+  const ua = navigator.userAgent || '';
+  if (/;\s*wv\)/i.test(ua) || /\bwv\b/i.test(ua)) return true;          // Android WebView（APK 外壳）
+  if (/MicroMessenger|AlipayClient|DingTalk/i.test(ua)) return true;    // 微信/支付宝/钉钉内置浏览器
+  if (window.ReactNativeWebView || window.cordova || window.Capacitor) return true;
+  return false;
+}
+
+/* 是否手机/平板（手机用户占多数，导出走更稳的通道） */
+function isMobileUA() {
+  if (isMobile()) return true;
+  return /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(navigator.userAgent || '');
+}
+
+/* ========== 外壳原生接口探测 ==========
+   不再靠猜宿主对象名：直接扫描 window 上所有自定义对象，
+   看有没有 saveImage / saveBase64Image 之类的保存方法。
+   命中则调用它存相册；没命中就走长按保存面板。            */
+const SAVE_METHODS = ['saveImage', 'saveBase64Image', 'saveImageToGallery', 'saveImg',
+  'savePng', 'savePic', 'savePicture', 'downloadImage', 'saveFileToGallery',
+  'saveToGallery', 'savePhoto', 'saveBase64'];
+
+let bridgeCache = null;
+function scanBridge() {
+  if (bridgeCache) return bridgeCache;
+  const found = [];
+  const skip = {
+    window: 1, self: 1, top: 1, parent: 1, frames: 1, document: 1, location: 1,
+    navigator: 1, history: 1, screen: 1, localStorage: 1, sessionStorage: 1,
+    indexedDB: 1, caches: 1, console: 1, performance: 1, crypto: 1,
+    customElements: 1, external: 1, speechSynthesis: 1, visualViewport: 1,
+    cookieStore: 1, clientInformation: 1, opener: 1, frameElement: 1
+  };
+  let keys = [];
+  try { keys = Object.getOwnPropertyNames(window); } catch (e) { keys = []; }
+
+  for (const k of keys) {
+    if (skip[k]) continue;
+    let o = null;
+    try { o = window[k]; } catch (e) { continue; }
+    if (!o || (typeof o !== 'object' && typeof o !== 'function')) continue;
+    if (o === window || o === document) continue;
+    for (const m of SAVE_METHODS) {
+      try {
+        if (typeof o[m] === 'function') {
+          found.push({ host: k, method: m, fn: o[m].bind(o) });
+        }
+      } catch (e) { /* 忽略不可枚举的宿主对象 */ }
+    }
+  }
+  bridgeCache = found;
+  return found;
+}
+
+function getNativeSave() {
+  const list = scanBridge();
+  if (!list.length) return null;
+  const b = list[0];
+  return { label: b.host + '.' + b.method, fn: (b64, name) => b.fn(b64, name) };
+}
+
+/* 环境自检信息：排查“为什么存不了”时用 */
+function envDiag() {
+  const bridges = [];
+  try {
+    scanBridge().forEach(b => bridges.push(b.host + '.' + b.method));
+  } catch (e) {}
+  let customKeys = [];
+  try {
+    const skipR = /^(webkit|on|chrome|CSS|HTML|SVG|Math|JSON|Intl|Reflect|Proxy|WebAssembly|Atomics|SharedArrayBuffer)/;
+    customKeys = Object.getOwnPropertyNames(window).filter(k => {
+      if (skipR.test(k)) return false;
+      try {
+        const v = window[k];
+        return v && typeof v === 'object' && v !== window && v !== document;
+      } catch (e) { return false; }
+    }).slice(0, 40);
+  } catch (e) {}
+
+  return {
+    ua: navigator.userAgent || '',
+    protocol: location.protocol,
+    href: (location.href || '').slice(0, 120),
+    appShell: isAppShell(),
+    mobileUA: isMobileUA(),
+    plus: !!window.plus,
+    bridges: bridges,
+    customKeys: customKeys
+  };
+}
+
+function triggerDataUrlDownload(dataUrl, name) {
+  try {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/* 生成 PNG：手机内存不足时自动降级缩放，尽量不让导出彻底失败 */
+function canvasToDataUrlSafe(canvas) {
+  const list = [canvas];
+  for (const s of [0.75, 0.55]) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(canvas.width * s));
+    c.height = Math.max(1, Math.round(canvas.height * s));
+    const cx = c.getContext('2d');
+    cx.fillStyle = '#ffffff';
+    cx.fillRect(0, 0, c.width, c.height);
+    cx.drawImage(canvas, 0, 0, c.width, c.height);
+    list.push(c);
+  }
+  for (const c of list) {
+    try {
+      const u = c.toDataURL('image/png');
+      if (u && u.length > 200) return { url: u, canvas: c };
+    } catch (e) { /* 试下一个尺寸 */ }
+  }
+  return null;
+}
+
+/* HBuilderX / uni-app 打包的外壳：用 5+ 的 Bitmap + gallery 直接存相册 */
+function plusSaveImage(dataUrl, name) {
+  try {
+    if (!(window.plus && plus.nativeObj && plus.nativeObj.Bitmap)) return false;
+    const b64 = dataUrl.replace(/^data:image\/\w+;base64,/, '');
+    const target = '_doc/' + name;
+    const bm = new plus.nativeObj.Bitmap(name.replace(/\.png$/i, ''));
+    bm.loadBase64Data(b64, function () {
+      bm.save(target, { overwrite: true }, function () {
+        bm.clear();
+        if (plus.gallery && plus.gallery.save) {
+          plus.gallery.save(target,
+            function () { toast('已保存到相册'); },
+            function () { toast('已保存到应用目录'); });
+        } else {
+          toast('已保存：' + target);
+        }
+      }, function () { bm.clear(); toast('保存失败，请重试'); });
+    }, function () { toast('保存失败，请重试'); });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function saveCanvasImage(canvas, name) {
+  /* 桌面浏览器且没有任何原生接口：走和以前完全一致的 blob 下载，
+     不预先生成 base64（省内存、省一次编码，大图也不容易失败） */
+  if (!isMobileUA() && !(window.plus && plus.nativeObj) && !scanBridge().length && canvas.toBlob) {
+    canvas.toBlob(b => {
+      if (b) {
+        const url = URL.createObjectURL(b);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        toast('图片已保存');
+        return;
+      }
+      /* 编码失败（图太大 / 内存不足）：降采样后再试 */
+      const r = canvasToDataUrlSafe(canvas);
+      if (r) { triggerDataUrlDownload(r.url, name); toast('图片已保存'); }
+      else { toast('图片生成失败：内存不足，请关闭其他页面重试'); }
+    }, 'image/png');
+    return;
+  }
+
+  const res = canvasToDataUrlSafe(canvas);
+  if (!res) { toast('图片生成失败：内存不足，请关闭其他页面重试'); return; }
+  const dataUrl = res.url;
+  const srcCanvas = res.canvas;
+
+  /* ① 打包外壳的原生保存接口 */
+  if (plusSaveImage(dataUrl, name)) return;
+  const nat = getNativeSave();
+  if (nat) {
+    try {
+      nat.fn(dataUrl.replace(/^data:image\/\w+;base64,/, ''), name);
+      toast('已保存到相册');
+      return;
+    } catch (e) { /* 继续往下试 */ }
+  }
+
+  /* ② 桌面浏览器：blob 下载 */
+  if (!isMobileUA()) {
+    if (srcCanvas.toBlob) {
+      srcCanvas.toBlob(b => {
+        if (!b) { showSavePanel(dataUrl, name); return; }
+        const url = URL.createObjectURL(b);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+        toast('图片已保存');
+      }, 'image/png');
+    } else {
+      triggerDataUrlDownload(dataUrl, name);
+    }
+    return;
+  }
+
+  /* ③ 手机：先正常触发一次下载 */
+  if (srcCanvas.toBlob) {
+    srcCanvas.toBlob(b => {
+      if (b) {
+        const url = URL.createObjectURL(b);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      } else {
+        triggerDataUrlDownload(dataUrl, name);
+      }
+    }, 'image/png');
+  } else {
+    triggerDataUrlDownload(dataUrl, name);
+  }
+
+  /* ④ 下载被外壳拦掉时，给一个“没存下来？”的入口 */
+  if (isAppShell()) {
+    showSavePanel(dataUrl, name);
+  } else {
+    showSaveHint(dataUrl, name);
+  }
+}
+
+/* 手机浏览器：底部轻提示条，不打断操作，8 秒自动消失 */
+let saveHintEl = null;
+let saveHintTimer = null;
+function showSaveHint(dataUrl, name) {
+  if (saveHintEl) { saveHintEl.remove(); saveHintEl = null; }
+  clearTimeout(saveHintTimer);
+
+  const bar = el('div', 'savehint');
+  const txt = el('span', 'sh-text');
+  txt.textContent = '图片已生成';
+  const bOpen = el('button', 'sh-open');
+  bOpen.type = 'button';
+  bOpen.textContent = '没存到相册？';
+  bOpen.onclick = () => { bar.remove(); saveHintEl = null; showSavePanel(dataUrl, name); };
+  const bX = el('button', 'sh-x');
+  bX.type = 'button';
+  bX.textContent = '×';
+  bX.onclick = () => { bar.remove(); saveHintEl = null; };
+
+  bar.appendChild(txt); bar.appendChild(bOpen); bar.appendChild(bX);
+  document.body.appendChild(bar);
+  saveHintEl = bar;
+  saveHintTimer = setTimeout(() => {
+    if (saveHintEl === bar) { bar.remove(); saveHintEl = null; }
+  }, 8000);
+}
+
+let savePanelEl = null;
+function showSavePanel(dataUrl, name) {
+  if (savePanelEl) { savePanelEl.remove(); savePanelEl = null; }
+
+  const wrap = el('div', 'savepanel show');
+
+  const head = el('div', 'savepanel-head');
+  const h3 = el('h3');
+  h3.textContent = '长按图片保存';
+  const p = el('p');
+  p.textContent = '在图片上长按，选择「保存图片」或「下载图片」。若刚才已弹出保存框，直接关闭本页即可。';
+  head.appendChild(h3); head.appendChild(p);
+
+  const body = el('div', 'savepanel-body');
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  img.alt = name;
+  body.appendChild(img);
+
+  const foot = el('div', 'savepanel-foot');
+  const row = el('div', 'sp-row');
+  const bRetry = el('button', 'sp-primary');
+  bRetry.type = 'button';
+  bRetry.textContent = '重试下载';
+  bRetry.onclick = () => { triggerDataUrlDownload(dataUrl, name); toast('若仍未保存，请长按图片'); };
+  const bClose = el('button', 'sp-ghost');
+  bClose.type = 'button';
+  bClose.textContent = '关闭';
+  bClose.onclick = () => { wrap.remove(); savePanelEl = null; };
+  row.appendChild(bRetry); row.appendChild(bClose);
+
+  const tip = el('div', 'savepanel-tip');
+  tip.textContent = '长按无反应，说明这个 APK 外壳没开放下载/相册权限：把 HTML 文件用手机浏览器打开，导出就正常了。';
+
+  const code = el('div', 'savepanel-code');
+  let diagTxt = '未识别到保存接口';
+  try {
+    const d = envDiag();
+    if (d.plus) diagTxt = '5+ 运行环境';
+    else if (d.bridges.length) diagTxt = '已识别接口 ' + d.bridges[0];
+  } catch (e) {}
+  code.textContent = diagTxt + ' ｜ ' + (navigator.userAgent || '').slice(0, 60);
+
+  foot.appendChild(row); foot.appendChild(tip); foot.appendChild(code);
+
+  wrap.appendChild(head); wrap.appendChild(body); wrap.appendChild(foot);
+  document.body.appendChild(wrap);
+  savePanelEl = wrap;
+
+  img.onerror = () => { toast('图片渲染失败，请重试'); };
+}
+
+/* 环境自检面板：长按顶部标题 0.8 秒打开，用于排查保存失败原因 */
+function showEnvPanel() {
+  if (savePanelEl) { savePanelEl.remove(); savePanelEl = null; }
+
+  const wrap = el('div', 'savepanel show');
+  const head = el('div', 'savepanel-head');
+  const h3 = el('h3');
+  h3.textContent = '环境自检';
+  const p = el('p');
+  p.textContent = '把下面这段内容截图发给开发者，可直接定位保存失败的原因。';
+  head.appendChild(h3); head.appendChild(p);
+
+  const body = el('div', 'savepanel-body col');
+  let txt = '';
+  try {
+    txt = JSON.stringify(envDiag(), null, 2);
+  } catch (e) {
+    txt = '自检失败：' + (e && e.message ? e.message : '未知错误');
+  }
+  const pre = document.createElement('pre');
+  pre.className = 'env-pre';
+  pre.textContent = txt;
+  body.appendChild(pre);
+
+  const foot = el('div', 'savepanel-foot');
+  const row = el('div', 'sp-row');
+  const bCopy = el('button', 'sp-primary');
+  bCopy.type = 'button';
+  bCopy.textContent = '复制';
+  bCopy.onclick = () => {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    toast(ok ? '已复制' : '请截图');
+  };
+  const bClose = el('button', 'sp-ghost');
+  bClose.type = 'button';
+  bClose.textContent = '关闭';
+  bClose.onclick = () => { wrap.remove(); savePanelEl = null; };
+  row.appendChild(bCopy); row.appendChild(bClose);
+  foot.appendChild(row);
+
+  wrap.appendChild(head); wrap.appendChild(body); wrap.appendChild(foot);
+  document.body.appendChild(wrap);
+  savePanelEl = wrap;
+}
+
+/* APK 环境里下载 txt 同样会被拦，改用“复制文本”面板 */
+function showTextPanel(text, fileName) {
+  if (savePanelEl) { savePanelEl.remove(); savePanelEl = null; }
+
+  const wrap = el('div', 'savepanel show');
+
+  const head = el('div', 'savepanel-head');
+  const h3 = el('h3');
+  h3.textContent = '导出数据（复制保存）';
+  const p = el('p');
+  p.textContent = '当前外壳不支持直接下载文件，请把下面的内容复制出来，粘贴到微信、备忘录或电脑上的 txt 里保存。';
+  head.appendChild(h3); head.appendChild(p);
+
+  const body = el('div', 'savepanel-body col');
+  const ta = document.createElement('textarea');
+  ta.className = 'data-ta';
+  ta.spellcheck = false;
+  ta.value = text;
+  body.appendChild(ta);
+
+  const foot = el('div', 'savepanel-foot');
+  const row = el('div', 'sp-row');
+
+  const bCopy = el('button', 'sp-primary');
+  bCopy.type = 'button';
+  bCopy.textContent = '复制内容';
+  bCopy.onclick = () => {
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, ta.value.length); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) { toast('已复制到剪贴板'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(
+        () => toast('已复制到剪贴板'),
+        () => toast('请长按文本框手动复制')
+      );
+    } else {
+      toast('请长按文本框手动复制');
+    }
+  };
+
+  const bClose = el('button', 'sp-ghost');
+  bClose.type = 'button';
+  bClose.textContent = '关闭';
+  bClose.onclick = () => { wrap.remove(); savePanelEl = null; };
+  row.appendChild(bCopy); row.appendChild(bClose);
+
+  const code = el('div', 'savepanel-code');
+  code.textContent = '建议文件名：' + fileName;
+
+  foot.appendChild(row); foot.appendChild(code);
+  wrap.appendChild(head); wrap.appendChild(body); wrap.appendChild(foot);
+  document.body.appendChild(wrap);
+  savePanelEl = wrap;
+}
+
+function saveCardImage(f) {
+  const STATION_GAP = 30;
+  const stLayouts = [];
+  let totalW = 0, totalH = 0;
+  let curY = 0;
+
+  for (const st of f.stations) {
+    const tops = st.cables.filter(c => !findParentCable(st, c));
+    const children = [];
+    let cy = 0;
+    let maxW = 130 + 8;
+    for (const c of tops) {
+      const L = layoutCable(st, c);
+      children.push({ cable: c, layout: L, y: cy });
+      maxW = Math.max(maxW, 130 + 8 + L.w);
+      cy += L.h + V_GAP;
+    }
+    const h = Math.max(60, cy > 0 ? cy - V_GAP : 60);
+    stLayouts.push({ station: st, x: 0, y: curY, w: maxW, h, children });
+    totalW = Math.max(totalW, maxW);
+    curY += h + STATION_GAP;
+  }
+  totalH = curY - STATION_GAP;
+
+  const PAD = 30;
+  const TITLE_H = 46;
+  const canvasW = totalW + PAD * 2;
+  const canvasH = totalH + PAD * 2 + TITLE_H;
+  const maxDim = 16000;
+  let scale = 1;
+  if (canvasW > maxDim || canvasH > maxDim) scale = Math.min(maxDim / canvasW, maxDim / canvasH);
+
+  const dpr = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.floor(canvasW * dpr * scale);
+  canvas.height = Math.floor(canvasH * dpr * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr * scale, dpr * scale);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  /* 标题行：头面名称 + 最后修改时间（同一行） */
+  const titleText = f.faceName || '未命名头面';
+  ctx.font = 'bold 20px -apple-system, "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = '#22303f';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(titleText, PAD, PAD + 12);
+  const titleW = ctx.measureText(titleText).width;
+
+  const modTime = fmtTime(f.lastModified);
+  if (modTime) {
+    ctx.font = '12px -apple-system, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#8895a6';
+    ctx.fillText('最后修改 ' + modTime, PAD + titleW + 14, PAD + 15);
+  }
+
+  ctx.save();
+  ctx.translate(PAD, PAD + TITLE_H);
+  for (const sl of stLayouts) drawStationC(ctx, sl);
+  ctx.restore();
+
+  const trimmed = trimCanvas(canvas);
+  saveCanvasImage(trimmed, (f.faceName || '头面') + '_线缆图_' + dateStr() + '.png');
+}
+
+/* 巷道视图 Canvas 导出 */
+function saveTunnelImage(f) {
+  const layout = computeTunnelLayout(f);
+  if (!layout.instructions.length) { toast('没有可导出的内容'); return; }
+
+  const PAD = 30;
+  const canvasW = layout.width + PAD * 2;
+  const canvasH = layout.height + PAD * 2;
+  const maxDim = 16000;
+  let scale = 1;
+  if (canvasW > maxDim || canvasH > maxDim) scale = Math.min(maxDim / canvasW, maxDim / canvasH);
+
+  const dpr = 2;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.floor(canvasW * dpr * scale);
+  canvas.height = Math.floor(canvasH * dpr * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr * scale, dpr * scale);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvasW, canvasH);
+  ctx.translate(PAD, PAD);
+
+  layout.instructions.forEach(inst => {
+    drawTunnelInstruction(ctx, inst);
+  });
+
+  const trimmed = trimCanvas(canvas);
+  saveCanvasImage(trimmed, (f.faceName || '头面') + '_巷道图_' + dateStr() + '.png');
+}
+
+function drawTunnelInstruction(ctx, inst) {
+  const T = TUNNEL;
+
+  if (inst.type === 'title') {
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 14px -apple-system, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#55657a';
+    const ty = inst.y + 8;
+    ctx.fillText(inst.text, inst.x, ty);
+
+    if (inst.time) {
+      const tw = ctx.measureText(inst.text).width;
+      ctx.font = '12px -apple-system, "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = '#8895a6';
+      ctx.fillText(inst.time, inst.x + tw + 10, ty);
+    }
+    return;
+  }
+
+  if (inst.type === 'line') {
+    const w = inst.width || 3;
+    ctx.strokeStyle = inst.color;
+    ctx.lineWidth = inst.dashed ? Math.max(2, w - 1) : w;
+    if (inst.dashed) ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(inst.x1, inst.y1);
+    ctx.lineTo(inst.x2, inst.y2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    return;
+  }
+
+  if (inst.type === 'dot') {
+    ctx.beginPath();
+    ctx.arc(inst.x, inst.y, inst.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#22303f';
+    ctx.fill();
+    return;
+  }
+
+  if (inst.type === 'snode') {
+    ctx.beginPath();
+    ctx.arc(inst.x, inst.y, inst.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#22303f';
+    ctx.fill();
+    return;
+  }
+
+  if (inst.type === 'probe') {
+    ctx.font = '13px -apple-system, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = PROBE_TEXT_COLOR[inst.color] || PROBE_TEXT_COLOR['红'];
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    let txt = inst.text || '（探头）';
+    while (ctx.measureText(txt).width > 150 && txt.length > 1) txt = txt.slice(0, -1);
+    ctx.fillText(txt, inst.x, inst.y);
+    return;
+  }
+
+  if (inst.type === 'addbox') {
+    ctx.font = '12px -apple-system, "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = '#9aa4b2';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('＋ 接线盒', inst.x, inst.y);
+    return;
+  }
+
+  if (inst.type === 'text') {
+    const lines = inst.lines || [];
+    const w = inst.maxW || 160;
+    const align = inst.align || 'left';
+    ctx.textAlign = align === 'center' ? 'center' : (align === 'right' ? 'right' : 'left');
+
+    const blockH = lines.length * T.TEXT_LINE_H;
+    const topY = inst.baseline === 'middle' ? inst.y - blockH / 2 : inst.y;
+
+    lines.forEach((l, i) => {
+      ctx.font = (l.bold ? 'bold ' : '') + (l.size || T.FONT_MAIN) + 'px -apple-system, "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = l.color || '#3b4654';
+      ctx.textBaseline = 'middle';
+      let txt = l.text;
+      while (ctx.measureText(txt).width > w && txt.length > 1) txt = txt.slice(0, -1);
+      ctx.fillText(txt, inst.x, topY + i * T.TEXT_LINE_H + T.TEXT_LINE_H / 2);
+    });
+    return;
+  }
+}
+
+function saveAsImage() {
+  const f = activeFace();
+  if (!f || !f.stations.length) { toast('没有可导出的内容'); return; }
+  try {
+    if (viewMode === 'tunnel') {
+      saveTunnelImage(f);
+    } else {
+      saveCardImage(f);
+    }
+  } catch (e) {
+    toast('导出失败：' + (e && e.message ? e.message : '未知错误'));
+  }
+}
+
+/* =========================================================
+   导入 / 导出 / 新建 / 重命名 / 删除
+   ========================================================= */
+function normalize(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('内容不是有效的 JSON 对象');
+  const out = { faceName: String(raw.faceName || '未命名头面'), stations: [] };
+  const stations = Array.isArray(raw.stations) ? raw.stations : [];
+
+  stations.forEach(s => {
+    const st = {
+      id: s.id || uid(),
+      stationNo: s.stationNo != null ? String(s.stationNo) : '',
+      stationPort: s.stationPort != null ? String(s.stationPort) : '',
+      cables: []
+    };
+    (Array.isArray(s.cables) ? s.cables : []).forEach(c => {
+      const cable = {
+        id: c.id || uid(),
+        fromCableId: c.fromCableId ? String(c.fromCableId) : '',
+        fromPortNo: c.fromPortNo ? String(c.fromPortNo) : '',
+        label: c.label != null ? String(c.label) : '',
+        color: ['', '黄', '蓝', '黑', '其他'].indexOf(c.color) >= 0 ? c.color : '',
+        cores: c.cores != null ? String(c.cores) : '',
+        length: c.length != null ? String(c.length) : '',
+        status: c.status === '备用' ? '备用' : '在用',
+        targetType: c.targetType === 'probe' ? 'probe' : 'box',
+        probeText: c.probeText != null ? String(c.probeText) : '',
+        probeColor: ['红', '黄', '蓝', '绿'].indexOf(c.probeColor) >= 0 ? c.probeColor : '红',
+        box: null
+      };
+      if (c.box && typeof c.box === 'object') {
+        const t = parseInt(c.box.type, 10);
+        const type = (t === 3 || t === 4) ? String(t) : '2';
+        cable.box = {
+          id: c.box.id || uid(),
+          type,
+          boxLabel: c.box.boxLabel != null ? String(c.box.boxLabel) : '',
+          duct: c.box.duct != null ? String(c.box.duct) : '',
+          pipe: c.box.pipe != null ? String(c.box.pipe) : '',
+          remark: c.box.remark != null ? String(c.box.remark) : '',
+          ports: []
+        };
+        const srcPorts = Array.isArray(c.box.ports) ? c.box.ports : [];
+        const n = parseInt(type, 10);
+        for (let i = 0; i < n; i++) {
+          const p = srcPorts[i] || {};
+          cable.box.ports.push({
+            portNo: '口 ' + (i + 1),
+            direction: i === 0 ? '入' : '出',
+            state: p.state === '封堵' ? '封堵' : '使用',
+            cableId: p.cableId ? String(p.cableId) : ''
+          });
+        }
+      }
+      st.cables.push(cable);
+    });
+    out.stations.push(st);
+  });
+
+  out.stations.forEach(st => {
+    const seen = new Set();
+    st.cables.forEach(c => {
+      if (seen.has(c.id)) c.id = uid();
+      seen.add(c.id);
+    });
+    const ids = new Set(st.cables.map(c => c.id));
+    st.cables.forEach(c => {
+      if (!c.box) return;
+      c.box.ports.forEach(p => {
+        if (p.cableId && !ids.has(p.cableId)) p.cableId = '';
+      });
+    });
+  });
+
+  out.stations.forEach(st => {
+    st.cables.forEach(c => {
+      if (!c.fromCableId) return;
+      const visited = new Set([c.id]);
+      let cur = c.fromCableId;
+      let steps = 0;
+      let ok = true;
+      while (cur) {
+        if (visited.has(cur)) { ok = false; break; }
+        visited.add(cur);
+        if (++steps > 60) { ok = false; break; }
+        const pc = st.cables.find(x => x.id === cur);
+        if (!pc) break;
+        cur = pc.fromCableId;
+      }
+      if (!ok) { c.fromCableId = ''; c.fromPortNo = ''; }
+    });
+  });
+
+  return out;
+}
+
+function exportFace() {
+  const f = activeFace();
+  if (!f) { toast('当前没有可导出的头面'); return; }
+  const payload = { faceName: f.faceName, lastModified: f.lastModified, stations: f.stations };
+  const text = JSON.stringify(payload, null, 2);
+  const fileName = (f.faceName || '头面') + '.txt';
+
+  /* APK 外壳：blob 下载会被拦，改成复制文本 */
+  if (isAppShell() && !getNativeSave()) {
+    showTextPanel(text, fileName);
+    return;
+  }
+
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+  f.dirty = false;
+  saveCache();
+  renderTopbar();
+  toast('已导出：' + fileName);
+}
+
+function newFace() {
+  const name = prompt('请输入头面名称', '新头面');
+  if (name === null) return;
+  let n = (name || '').trim() || '未命名头面';
+  const existing = new Set(faces.map(x => x.faceName));
+  if (existing.has(n)) {
+    let k = 2;
+    while (existing.has(n + '(' + k + ')')) k++;
+    n = n + '(' + k + ')';
+  }
+  const f = {
+    key: 'k' + Math.random().toString(36).slice(2, 10),
+    faceName: n,
+    stations: [],
+    lastModified: nowIso(),
+    dirty: true
+  };
+  faces.push(f);
+  activeKey = f.key;
+  sel = null;
+  saveCache();
+  renderTopbar();
+  render(true);
+  toast('已新建头面：' + n);
+}
+
+function renameFace() {
+  const f = activeFace();
+  if (!f) { toast('当前没有头面'); return; }
+  const name = prompt('修改头面名称', f.faceName);
+  if (name === null) return;
+  const n = (name || '').trim();
+  if (!n) { toast('名称不能为空'); return; }
+  f.faceName = n;
+  touch();
+  renderTopbar();
+  toast('已重命名');
+}
+
+function deleteFace() {
+  const f = activeFace();
+  if (!f) { toast('当前没有头面'); return; }
+  const msg = f.dirty
+    ? '头面“' + f.faceName + '”有未导出的改动，确定删除？'
+    : '确定删除头面“' + f.faceName + '”？';
+  if (!confirm(msg)) return;
+  faces = faces.filter(x => x.key !== f.key);
+  activeKey = faces.length ? faces[0].key : null;
+  sel = null;
+  saveCache();
+  renderTopbar();
+  render(true);
+  toast('已删除头面');
+}
+
+/* =========================================================
+   事件绑定 & 启动
+   ========================================================= */
+document.getElementById('btnNew').onclick = newFace;
+document.getElementById('btnRename').onclick = renameFace;
+document.getElementById('btnDelete').onclick = deleteFace;
+document.getElementById('btnExport').onclick = exportFace;
+document.getElementById('btnSaveImg').onclick = saveAsImage;
+
+/* 长按工具栏空白处 0.8 秒 → 环境自检面板（排查保存失败） */
+(function () {
+  const bar = document.querySelector('.toolbar') || document.querySelector('.brand');
+  if (!bar) return;
+  let timer = null;
+  const clear = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  const onDown = e => {
+    /* 只在手机 / 外壳里启用，桌面鼠标按住不会误触 */
+    if (!isMobileUA() && !isAppShell()) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('button, select, input, a, .savegroup')) return;
+    clear();
+    timer = setTimeout(() => { timer = null; showEnvPanel(); }, 800);
+  };
+  bar.addEventListener('touchstart', onDown, { passive: true });
+  bar.addEventListener('touchend', clear);
+  bar.addEventListener('touchmove', clear);
+  bar.addEventListener('touchcancel', clear);
+  bar.addEventListener('mousedown', onDown);
+  bar.addEventListener('mouseup', clear);
+  bar.addEventListener('mouseleave', clear);
+})();
+document.getElementById('unsavedFlag').onclick = () => { if (activeFace()) exportFace(); };
+document.getElementById('btnImport').onclick = () => {
+  /* APK 外壳里文件选择器可能调不起来，给一个「粘贴导入」通道 */
+  if (isAppShell()) { showImportPanel(); return; }
+  document.getElementById('fileInput').click();
+};
+
+/* 手机端：分站抽屉 */
+document.getElementById('btnSidebar').onclick = () => document.body.classList.toggle('sidebar-open');
+document.getElementById('sideMask').onclick = () => document.body.classList.remove('sidebar-open');
+/* 手机端：巷道图缩放切换 */
+document.getElementById('btnZoom').onclick = () => { tunnelFit = !tunnelFit; render(true); };
+
+/* 断点切换时重置抽屉状态，避免桌面端残留 */
+let _lastMobile = isMobile();
+window.addEventListener('resize', () => {
+  const m = isMobile();
+  if (m !== _lastMobile) {
+    _lastMobile = m;
+    document.body.classList.remove('sidebar-open', 'sheet-open');
+    render(false);
+  }
+});
+
+document.getElementById('btnToggleView').onclick = function () {
+  viewMode = viewMode === 'card' ? 'tunnel' : 'card';
+  this.textContent = viewMode === 'card' ? '巷道视图' : '卡片视图';
+  this.classList.toggle('active', viewMode === 'tunnel');
+  sel = null;
+  render(true);
+};
+
+document.getElementById('faceSelect').addEventListener('change', function () {
+  const k = this.value;
+  if (k && faces.find(f => f.key === k)) {
+    activeKey = k;
+    sel = null;
+    renderTopbar();
+    render(true);
+  }
+});
+
+function readFileAsText(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result));
+    r.onerror = () => reject(new Error('读取失败'));
+    r.readAsText(file, 'utf-8');
+  });
+}
+
+/* 把一段 JSON 文本并入数据（文件导入 / 粘贴导入共用） */
+function importFromText(text, label) {
+  try {
+    const parsed = JSON.parse(text);
+    const norm = normalize(parsed);
+    const name = norm.faceName;
+    const idx = faces.findIndex(f => f.faceName === name);
+    let face, replaced = false;
+    if (idx >= 0) {
+      face = {
+        key: faces[idx].key, faceName: name, stations: norm.stations,
+        lastModified: parsed.lastModified || nowIso(), dirty: false
+      };
+      faces[idx] = face;
+      replaced = true;
+    } else {
+      face = {
+        key: 'k' + Math.random().toString(36).slice(2, 10),
+        faceName: name, stations: norm.stations,
+        lastModified: parsed.lastModified || nowIso(), dirty: false
+      };
+      faces.push(face);
+    }
+    return { ok: true, face: face, replaced: replaced };
+  } catch (e) {
+    return { ok: false, error: (label ? label + '：' : '') + (e.message || '解析失败') };
+  }
+}
+
+/* 粘贴导入面板：APK 外壳调不起文件选择器时的备用通道 */
+function showImportPanel() {
+  if (savePanelEl) { savePanelEl.remove(); savePanelEl = null; }
+
+  const wrap = el('div', 'savepanel show');
+  const head = el('div', 'savepanel-head');
+  const h3 = el('h3');
+  h3.textContent = '导入头面数据';
+  const p = el('p');
+  p.textContent = '把之前导出的内容粘贴到下面，点「读入数据」。同名头面会被覆盖。';
+  head.appendChild(h3); head.appendChild(p);
+
+  const body = el('div', 'savepanel-body col');
+  const ta = document.createElement('textarea');
+  ta.className = 'data-ta';
+  ta.spellcheck = false;
+  ta.placeholder = '在此粘贴 {...} 格式的数据';
+  body.appendChild(ta);
+
+  const foot = el('div', 'savepanel-foot');
+  const row = el('div', 'sp-row');
+
+  const bPick = el('button', 'sp-ghost');
+  bPick.type = 'button';
+  bPick.textContent = '选择文件';
+  bPick.onclick = () => {
+    wrap.remove(); savePanelEl = null;
+    document.getElementById('fileInput').click();
+  };
+
+  const bOk = el('button', 'sp-primary');
+  bOk.type = 'button';
+  bOk.textContent = '读入数据';
+  bOk.onclick = () => {
+    const text = (ta.value || '').trim();
+    if (!text) { toast('请先粘贴数据'); return; }
+    const r = importFromText(text, '粘贴数据');
+    if (!r.ok) { toast('读入失败'); alert('读入失败：\n' + r.error); return; }
+    activeKey = r.face.key;
+    sel = null;
+    saveCache();
+    wrap.remove(); savePanelEl = null;
+    renderTopbar();
+    render(true);
+    toast('已读入：' + r.face.faceName + (r.replaced ? '（覆盖同名）' : ''));
+  };
+
+  const bClose = el('button', 'sp-ghost');
+  bClose.type = 'button';
+  bClose.textContent = '关闭';
+  bClose.onclick = () => { wrap.remove(); savePanelEl = null; };
+
+  row.appendChild(bPick); row.appendChild(bOk);
+  foot.appendChild(row);
+  const code = el('div', 'savepanel-code');
+  code.textContent = '提示：粘贴后不要带多余的空行或说明文字';
+  foot.appendChild(code);
+
+  wrap.appendChild(head); wrap.appendChild(body); wrap.appendChild(foot);
+  document.body.appendChild(wrap);
+  savePanelEl = wrap;
+  setTimeout(() => { try { ta.focus(); } catch (e) {} }, 120);
+}
+
+document.getElementById('fileInput').addEventListener('change', async function () {
+  const files = Array.from(this.files || []);
+  this.value = '';
+  if (!files.length) return;
+
+  let okCount = 0, replaceCount = 0;
+  const failList = [];
+  const imported = [];
+
+  for (const file of files) {
+    try {
+      const text = await readFileAsText(file);
+      const r = importFromText(text, file.name);
+      if (!r.ok) throw new Error(r.error.replace(file.name + '：', ''));
+      if (r.replaced) replaceCount++;
+      imported.push(r.face);
+      okCount++;
+    } catch (err) {
+      failList.push(file.name + '：' + err.message);
+    }
+  }
+
+  if (imported.length) {
+    activeKey = imported[0].key;
+    sel = null;
+    saveCache();
+  }
+  renderTopbar();
+  render(true);
+
+  let msg = '导入成功 ' + okCount + ' 个';
+  if (replaceCount > 0) msg += '（替换同名 ' + replaceCount + ' 个）';
+  if (failList.length) msg += '，失败 ' + failList.length + ' 个';
+  toast(msg);
+  if (failList.length) alert('以下文件导入失败：\n' + failList.join('\n'));
+});
+
+document.getElementById('canvas').addEventListener('click', () => {
+  if (sel) { sel = null; render(); }
+});
+document.getElementById('mask').addEventListener('click', e => {
+  if (e.target.id === 'mask') closeModal();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+window.addEventListener('beforeunload', e => {
+  if (faces.some(f => f.dirty)) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+loadCache();
+if (faces.length) activeKey = faces[0].key;
+renderTopbar();
+render(true);
+</script>
+</body>
+</html>
